@@ -1,0 +1,776 @@
+<!doctype html>
+<!-- Classification: PUBLIC once reviewed; DRAFT until the owner approves. Static page, no build step: see README.md. No inline script or style (CSP in _headers). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber: Record once. Replay reliably. Free Chrome extension for browser automation</title>
+<meta name="description" content="Saber is a free Chrome extension that records browser workflows and replays them as reliable, editable automation flows. Ranked selectors, self-healing, step debugging, CSV batches and Playwright export. Local-first, no account.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4F5F7">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-128.png">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+<script src="playground.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Saber">
+<meta property="og:title" content="Saber: Record once. Replay reliably.">
+<meta property="og:description" content="A free Chrome extension that turns fragile browser recordings into reliable, inspectable, reusable automation.">
+<meta property="og:image" content="img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Saber side panel replaying a recorded browser workflow, with every step passed.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+<!-- Icon sprite (Lucide-style strokes, drawn for this page) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5.5l9 6.5-9 6.5zM18 5.5v13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.3 2.3 4.3-4.6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12.2L19 4.5M16 7.5l2.5 2.5M14 9.5l2 2"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 013 0V11M11 10.5V5a1.5 1.5 0 013 0v5.5M14 10.5V6.5a1.5 1.5 0 013 0V14c0 3.9-2.6 6.5-6 6.5-2.4 0-3.9-1.1-5.2-3.1L4.2 14.6a1.5 1.5 0 012.5-1.6L8 14.6"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3.5 12S6.5 6 12 6c1.6 0 3 .5 4.2 1.2M20.5 12s-3 6-8.5 6c-1.6 0-3-.5-4.2-1.2"/><path d="M4.5 19.5l15-15"/><path d="M10 14a2.8 2.8 0 013.9-3.9"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 11-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5-8.5-4.5z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6.5L10.5 21 19 10.5h-6.5z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10a6 6 0 010 12h-3"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 15.5v3a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5V15M7.5 10.5L12 15l4.5-4.5M4.5 15.5v3a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5v-3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8.5 4.5c-2 0-2.5 1-2.5 2.5v2c0 1.3-.7 2.5-2 3 1.3.5 2 1.7 2 3v2c0 1.5.5 2.5 2.5 2.5M15.5 4.5c2 0 2.5 1 2.5 2.5v2c0 1.3.7 2.5 2 3-1.3.5-2 1.7-2 3v2c0 1.5-.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M20.5 15.5l-5-5-8.5 9"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="1.5"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5.5 3.5v15l4.2-4 2.8 6.3 3-1.4-2.8-6.1 5.8-.4z"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="M4 17.5h3l2.5-9 4 12 2.5-7.5h4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke-dasharray="2.5 2.5"/><rect x="8" y="9.5" width="8" height="5" rx="1.2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4.5L3.5 8 7 11.5M3.5 8h13M17 12.5l3.5 3.5-3.5 3.5M20.5 16h-13"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7a1.5 1.5 0 00-1.5 1.5v14A1.5 1.5 0 007 20.5h10a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5A1.5 1.5 0 016 4h13.5v14H6a1.5 1.5 0 00-1.5 1.5zM4.5 19.5A1.5 1.5 0 006 21h13.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12a7.5 7.5 0 01-11 6.6L4 20l1.4-4.8A7.5 7.5 0 1120.5 12z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5a1 1 0 011-1h3a1 1 0 011 1v2M6.5 7l1 12.5a1.5 1.5 0 001.5 1.5h6a1.5 1.5 0 001.5-1.5L17.5 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-chrome" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.3"/><path d="M12 8.7h8M9.1 13.6L5.2 6.8M14.9 13.6l-4 6.9"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Saber home"><img src="img/icon-128.png" alt="" width="30" height="30">Saber</a>
+    <nav class="nav-center" aria-label="Sections">
+      <a href="#try" data-nav="product">Product</a>
+      <a href="#selectors" data-nav="features">Features</a>
+      <a href="#security" data-nav="security">Security</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-docs" href="docs.html" data-link="docs">Documentation</a>
+      <a class="btn btn-primary btn-sm" href="#get" data-link="get">Get Saber</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1. Hero -->
+<section class="hero" id="product" data-section="product" aria-labelledby="hero-title">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Browser automation, reimagined</p>
+    <h1 id="hero-title">Record once.<br><span class="h1-soft">Replay reliably.</span></h1>
+    <p class="lede">Turn repetitive browser workflows into reliable, editable automation flows. Record interactions, inspect intelligent selectors, and replay with confidence.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="#get" data-link="get"><svg class="ic"><use href="#i-chrome"/></svg>Get Saber</a>
+      <a class="btn btn-ghost btn-lg" href="#try">Explore how it works<svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+    <p class="fine">Free Chrome extension <span aria-hidden="true">·</span> Local-first <span aria-hidden="true">·</span> No account required</p>
+  </div>
+
+  <figure class="wrap hero-figure">
+    <figcaption class="sr-only">Saber's side panel in Chrome, next to a sample "New car listing" form. It records the steps of the workflow, then replays all 12 steps; every step passes and a card says "Replay completed".</figcaption>
+    <div class="browser hero-demo" data-state="done" aria-hidden="true">
+      <div class="browser-top">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <div class="tabs">
+          <span class="tab is-active"><span class="fav"></span>New listing · Example Motors</span>
+          <span class="tab tab-2"><span class="fav fav-2"></span>Dealers</span>
+        </div>
+      </div>
+      <div class="browser-addr">
+        <span class="addr-nav"><svg class="ic"><use href="#i-chev"/></svg></span>
+        <span class="url"><svg class="ic"><use href="#i-lock"/></svg>app.example.com<span class="url-path">/listings/new</span></span>
+        <span class="ext"><img src="img/icon-128.png" alt="" width="18" height="18"></span>
+      </div>
+
+      <div class="browser-body">
+        <!-- Sample web app -->
+        <div class="app">
+          <div class="app-head">
+            <span class="app-logo">Example&nbsp;Motors</span>
+            <span class="app-nav"><b>Listings</b><span>Dealers</span><span>Reports</span></span>
+          </div>
+          <div class="app-card">
+            <p class="app-crumb">Listings › New</p>
+            <h3 class="app-title">New car listing</h3>
+            <div class="f-grid">
+              <label class="f" data-f="3"><span>Model</span><span class="f-in f-select">Aurora GT<svg class="ic"><use href="#i-chev"/></svg></span><span class="f-tag">Step 3 · select</span></label>
+              <label class="f" data-f="4"><span>Price</span><span class="f-in mono">24,500</span><span class="f-tag">Step 4 · fill</span></label>
+              <label class="f" data-f="5"><span>Available from</span><span class="f-in"><span class="js-due">16 Dec 2026</span><svg class="ic"><use href="#i-calendar"/></svg></span><span class="f-tag">Step 5 · setDate</span></label>
+              <label class="f" data-f="6"><span>Color</span><span class="f-in">Midnight blue</span><span class="f-tag">Step 6 · fill</span></label>
+            </div>
+            <div class="f-lines" data-f="8">
+              <div class="f-line"><span>Extra</span><span>Qty</span><span>Price</span></div>
+              <div class="f-line f-line-v"><span>Winter tyre set</span><span class="mono">1</span><span class="mono">800</span></div>
+              <span class="f-tag">Step 8 · fill</span>
+            </div>
+            <label class="f-check" data-f="9"><span class="box"><svg class="ic"><use href="#i-check"/></svg></span>Feature on home page<span class="f-tag">Step 9 · check</span></label>
+            <div class="app-actions">
+              <span class="a-btn">Cancel</span>
+              <span class="a-btn a-primary" data-f="10">Publish listing<span class="f-tag">Step 10 · click</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saber side panel -->
+        <div class="sp">
+          <div class="sp-head">
+            <img src="img/icon-128.png" alt="" width="22" height="22">
+            <span class="sp-flow"><b>Publish listing</b><small>v3 · 12 steps</small></span>
+            <span class="sp-mode"><span class="m-rec"><i></i>Recording</span><span class="m-run">Replaying</span><span class="m-done"><svg class="ic"><use href="#i-check"/></svg>Passed</span></span>
+          </div>
+          <div class="sp-ctrl">
+            <span class="c-btn c-rec"><svg class="ic"><use href="#i-record"/></svg>Record</span>
+            <span class="c-btn"><svg class="ic"><use href="#i-stop"/></svg>Stop</span>
+            <span class="c-btn c-run"><svg class="ic"><use href="#i-play"/></svg>Run</span>
+          </div>
+          <div class="sp-progress"><span class="sp-bar"><i class="js-bar"></i></span><span class="sp-count mono"><span class="js-count">12</span> / 12</span></div>
+          <div class="sp-tabs"><b>Steps</b><span>Variables &amp; data</span><span>Logs</span></div>
+          <ol class="steps">
+            <li class="step" data-i="1"><span class="s-n">1</span><span class="s-t">navigate</span><span class="s-d">/listings/new</span><span class="s-st"></span></li>
+            <li class="step" data-i="2"><span class="s-n">2</span><span class="s-t">wait</span><span class="s-d">network idle · Models</span><span class="s-st"></span></li>
+            <li class="step" data-i="3"><span class="s-n">3</span><span class="s-t">select</span><span class="s-d">Model = <code>{{model}}</code></span><span class="chip chip-hi">Placeholder</span><span class="s-st"></span></li>
+            <li class="step" data-i="4"><span class="s-n">4</span><span class="s-t">fill</span><span class="s-d">Price = <code>{{price}}</code></span><span class="chip chip-hi">Test-id</span><span class="s-st"></span></li>
+            <li class="step" data-i="5"><span class="s-n">5</span><span class="s-t">setDate</span><span class="s-d">Available = <code>{{today+7d}}</code></span><span class="chip chip-hi">Label</span><span class="s-st"></span></li>
+            <li class="step" data-i="6"><span class="s-n">6</span><span class="s-t">fill</span><span class="s-d">Color = <code>{{color}}</code></span><span class="chip chip-hi">Test-id</span><span class="s-st"></span></li>
+            <li class="step" data-i="7"><span class="s-n">7</span><span class="s-t">click</span><span class="s-d">button "Add extra"</span><span class="chip chip-hi">Role</span><span class="s-st"></span></li>
+            <li class="step" data-i="8"><span class="s-n">8</span><span class="s-t">fill</span><span class="s-d">Extra = <code>{{extra}}</code></span><span class="chip chip-mid">Label</span><span class="s-st"></span></li>
+            <li class="step" data-i="9"><span class="s-n">9</span><span class="s-t">check</span><span class="s-d">Feature on home page</span><span class="chip chip-hi">Role</span><span class="s-st"></span></li>
+            <li class="step step-cp" data-i="10"><span class="s-n">10</span><span class="s-t">checkpoint</span><span class="s-d">Confirm before Publish</span><span class="s-st"></span></li>
+            <li class="step" data-i="11"><span class="s-n">11</span><span class="s-t">click</span><span class="s-d">button "Publish listing"</span><span class="chip chip-hi">Role</span><span class="s-st"></span></li>
+            <li class="step" data-i="12"><span class="s-n">12</span><span class="s-t">assert</span><span class="s-d">text "Listing published"</span><span class="chip chip-mid">Text</span><span class="s-st"></span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="toast">
+        <span class="toast-ic"><svg class="ic"><use href="#i-check"/></svg></span>
+        <span><b>Replay completed</b><small>12 steps executed · All checks passed</small></span>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- 2. Playground: a working sample form recorded and replayed by playground.js -->
+<section class="block block-white play-sec" id="try" data-section="product" aria-labelledby="try-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Playground</p>
+      <h2 id="try-title">Try it right here. <span class="h-soft">No install.</span></h2>
+      <p class="sec-lede">Record a few actions on the sample form, replay them, then ship a "new release" that changes the page and watch the flow heal itself. Everything runs in this page; nothing is sent anywhere.</p>
+    </header>
+
+    <ol class="play-guide" aria-label="How to use the playground">
+      <li><span class="pg-num">1</span><b>Record</b><span>Press Record in the panel.</span></li>
+      <li><span class="pg-num">2</span><b>Use the form</b><span>Pick a model, type a price, press Publish listing.</span></li>
+      <li><span class="pg-num">3</span><b>Replay</b><span>Saber clears the form and does it again.</span></li>
+      <li><span class="pg-num">4</span><b>Break it</b><span>Simulate a new release, then replay.</span></li>
+    </ol>
+
+    <div class="play" id="playground">
+      <div class="play-app">
+        <div class="play-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url"><svg class="ic"><use href="#i-lock"/></svg>sandbox.example<span class="url-path">/listings/new</span></span>
+          <span class="pg-release mono" id="pg-release-tag">Release 1</span>
+        </div>
+        <form class="pg-form" id="pg-form" novalidate aria-label="Sample car listing form (playground)">
+          <noscript><p class="pg-noscript">Turn on JavaScript to use the playground.</p></noscript>
+        </form>
+      </div>
+
+      <div class="play-panel" aria-label="Saber playground panel">
+        <div class="pp-head">
+          <img src="img/icon-128.png" alt="" width="22" height="22">
+          <span class="sp-flow"><b>Playground flow</b><small id="pg-meta">0 steps</small></span>
+          <span class="pp-mode" id="pg-mode" data-mode="idle">Idle</span>
+        </div>
+        <div class="pp-ctrl">
+          <button type="button" class="c-btn c-rec" id="pg-rec" disabled><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg>Record</button>
+          <button type="button" class="c-btn" id="pg-stop" disabled><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+          <button type="button" class="c-btn c-run" id="pg-run" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Replay</button>
+          <button type="button" class="c-btn c-icon" id="pg-clear" disabled aria-label="Clear the flow"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <button type="button" class="pp-release" id="pg-ship" disabled><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span>Simulate a new release</span><small>new random IDs, renamed test-id</small></button>
+        <p class="pp-status" id="pg-status" role="status" aria-live="polite">Press Record, then use the form.</p>
+        <div class="pp-check" id="pg-check" hidden>
+          <p><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><span><b>Checkpoint.</b> The next step clicks "Publish listing". Continue?</span></p>
+          <div class="pp-check-btns">
+            <button type="button" class="btn btn-primary btn-xs" id="pg-continue">Continue</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="pg-halt">Stop</button>
+          </div>
+        </div>
+        <ol class="pp-steps" id="pg-steps" aria-label="Recorded steps"></ol>
+        <div class="pp-insp" id="pg-insp" aria-live="polite">
+          <p class="pp-insp-empty">Select a step to see how Saber finds its element.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Problem / value -->
+<section class="block" id="how" data-section="product" aria-labelledby="how-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Why Saber</p>
+      <h2 id="how-title">Most browser recorders capture clicks. <span class="h-soft">Saber understands them.</span></h2>
+      <p class="sec-lede">A recording is only useful if it still works tomorrow. Traditional recorders save one guess per click and hope the page never changes.</p>
+    </header>
+
+    <ul class="problems">
+      <li class="card problem">
+        <span class="p-ic"><svg class="ic"><use href="#i-alert"/></svg></span>
+        <h3>Fragile selectors</h3>
+        <p>Random IDs and generated attributes change on every page load, so a flow that passed yesterday fails today.</p>
+        <code class="p-code"><s>#checkbox-QxZb</s> → <s>#checkbox-mPeT</s></code>
+      </li>
+      <li class="card problem">
+        <span class="p-ic"><svg class="ic"><use href="#i-eyeoff"/></svg></span>
+        <h3>Blind execution</h3>
+        <p>When a run fails, you get little more than "element not found" and start investigating from scratch.</p>
+        <code class="p-code">Error: timeout 30000ms exceeded</code>
+      </li>
+      <li class="card problem">
+        <span class="p-ic"><svg class="ic"><use href="#i-retry"/></svg></span>
+        <h3>Repetitive work</h3>
+        <p>Running the same workflow for each car, listing, or test record means doing it by hand, again and again.</p>
+        <code class="p-code">row 1 … row 2 … row 3 …</code>
+      </li>
+      <li class="card problem">
+        <span class="p-ic"><svg class="ic"><use href="#i-globe"/></svg></span>
+        <h3>Limited control</h3>
+        <p>Broad "all websites" permissions and unguarded Submit or Delete clicks make security teams nervous.</p>
+        <code class="p-code">host_permissions: &lt;all_urls&gt;</code>
+      </li>
+    </ul>
+
+    <div class="compare" role="table" aria-label="Traditional recorder compared with Saber">
+      <div class="cmp-row cmp-head" role="row">
+        <span role="columnheader">Traditional recorder</span>
+        <span role="columnheader" class="cmp-arrow-h"><span class="sr-only">becomes</span></span>
+        <span role="columnheader" class="cmp-saber"><img src="img/icon-128.png" alt="" width="18" height="18">Saber</span>
+      </div>
+      <div class="cmp-row" role="row"><span role="cell" class="cmp-old">Single selector</span><span role="cell" class="cmp-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span><span role="cell" class="cmp-new">Ranked selector strategies</span></div>
+      <div class="cmp-row" role="row"><span role="cell" class="cmp-old">Trusts random IDs</span><span role="cell" class="cmp-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span><span role="cell" class="cmp-new">Unstable ID detection</span></div>
+      <div class="cmp-row" role="row"><span role="cell" class="cmp-old">Silent failures</span><span role="cell" class="cmp-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span><span role="cell" class="cmp-new">Step debugging and self-healing</span></div>
+      <div class="cmp-row" role="row"><span role="cell" class="cmp-old">Manual repetition</span><span role="cell" class="cmp-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span><span role="cell" class="cmp-new">CSV-driven batch runs</span></div>
+      <div class="cmp-row" role="row"><span role="cell" class="cmp-old">Broad permissions</span><span role="cell" class="cmp-arrow" aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span><span role="cell" class="cmp-new">Per-site allowlist</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Intelligent selectors + self-healing (one section) -->
+<section class="block block-white" id="selectors" data-section="features" aria-labelledby="sel-title">
+  <div class="wrap split split-wide">
+    <div class="split-copy">
+      <p class="eyebrow">Core: selectors and self-healing</p>
+      <h2 id="sel-title">Selectors that survive re-renders.</h2>
+      <p class="sec-lede">Saber doesn't blindly trust the first selector it finds. It builds every candidate for an element, ranks them by stability, and rejects random or generated IDs.</p>
+      <ul class="ticks">
+        <li><svg class="ic"><use href="#i-layers"/></svg><span><b>Ranked candidates.</b> Test-id, role + name, label, placeholder, text, CSS and XPath, each checked for a unique match.</span></li>
+        <li><svg class="ic"><use href="#i-shield"/></svg><span><b>Random ID detection.</b> Framework patterns, high-entropy tokens and counters are caught before they reach your flow.</span></li>
+        <li><svg class="ic"><use href="#i-swap"/></svg><span><b>One-click switching.</b> Prefer role + name over a test-id? Click the chip.</span></li>
+        <li><svg class="ic"><use href="#i-scope"/></svg><span><b>Duplicate scoping.</b> Two "Submit" buttons? Saber scopes the step to the right dialog or section.</span></li>
+        <li><svg class="ic"><use href="#i-eye"/></svg><span><b>Transparent reasons.</b> "Why?" shows each verdict, so nothing is a black box.</span></li>
+      </ul>
+    </div>
+
+    <figure class="split-visual">
+      <figcaption class="sr-only">Selector inspector for the "Publish listing" button. Five candidates are ranked: Test ID score 100 and Role plus name score 90 are high stability, Label 85 is medium, CSS 30 and XPath 10 are low. A rejected ID, checkbox-DfmY, is explained as a dynamically generated identifier.</figcaption>
+      <div class="panel inspector" aria-hidden="true">
+        <div class="panel-head">
+          <span class="ph-step mono">Step 11 · click</span>
+          <span class="ph-title">Publish listing button</span>
+          <span class="ph-match"><i></i>1 match</span>
+        </div>
+        <div class="chips">
+          <span class="schip is-active">Test-id <b>100</b></span>
+          <span class="schip">Role + name <b>90</b></span>
+          <span class="schip">Label <b>85</b></span>
+          <span class="schip">Text <b>65</b></span>
+          <span class="schip is-low">CSS <b>30</b></span>
+          <span class="schip is-low">XPath <b>10</b></span>
+          <span class="schip is-rejected">Id <b>✕</b></span>
+        </div>
+        <ol class="cands">
+          <li class="cand is-active"><span class="cand-name">Test ID</span><code>[data-testid="publish-listing"]</code><span class="meter"><i class="js-meter" data-v="100"></i></span><span class="stab stab-hi">High</span></li>
+          <li class="cand"><span class="cand-name">Role + name</span><code>role=button[name="Publish listing"]</code><span class="meter"><i class="js-meter" data-v="90"></i></span><span class="stab stab-hi">High</span></li>
+          <li class="cand"><span class="cand-name">Label</span><code>label="Publish listing"</code><span class="meter"><i class="js-meter" data-v="85"></i></span><span class="stab stab-mid">Medium</span></li>
+          <li class="cand"><span class="cand-name">CSS</span><code>form &gt; div:nth-of-type(4) button</code><span class="meter meter-low"><i class="js-meter" data-v="30"></i></span><span class="stab stab-lo">Low</span></li>
+          <li class="cand"><span class="cand-name">XPath</span><code>/html/body/div[2]/form/div[4]/button[2]</code><span class="meter meter-low"><i class="js-meter" data-v="10"></i></span><span class="stab stab-lo">Low</span></li>
+        </ol>
+        <div class="scope">
+          <span class="scope-label">Scope</span>
+          <span class="scope-chain"><span class="pill">dialog "Publish listing?"</span><svg class="ic"><use href="#i-chev"/></svg><span class="pill">button "Publish listing"</span></span>
+        </div>
+        <div class="why">
+          <p class="why-q"><svg class="ic"><use href="#i-alert"/></svg>Why was this selector rejected?</p>
+          <p class="why-a"><code><s>#checkbox-DfmY</s></code> appears to contain a dynamically generated identifier: a random four-letter token that changes on every page load.</p>
+          <p class="why-v mono"><span class="v-rej">reject</span> random-token · <span class="v-warn">warn</span> ordinal suffix "-1" on 2 siblings</p>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="wrap sel-heal" id="self-heal">
+    <header class="sec-head sub-head">
+      <p class="eyebrow">Self-healing</p>
+      <h3 id="heal-title" class="sub-h">When selectors fail, Saber finds another way.</h3>
+      <p class="sec-lede">Every step keeps backup strategies. If the primary selector stops matching, Saber tries the alternatives, tells you which one worked, and lets you decide what happens next.</p>
+    </header>
+
+    <figure class="heal" data-heal="healed">
+      <figcaption class="sr-only">Before: the primary selector, data-testid submit-btn, found 0 elements. After: the backup selector, role button named Publish listing, matched 1 element after 1.6 seconds. The step is marked Self-healed, with a Promote to primary button.</figcaption>
+      <div class="heal-grid" aria-hidden="true">
+        <div class="card heal-card heal-before">
+          <p class="heal-label mono">Before</p>
+          <p class="heal-state"><span class="dot dot-red"></span>Primary selector failed</p>
+          <code class="heal-sel">[data-testid="submit-btn"]</code>
+          <p class="heal-meta mono">0 matches · renamed in last release</p>
+        </div>
+        <div class="heal-arrow"><span class="heal-line"><i></i></span><span class="heal-try mono">trying backups…</span></div>
+        <div class="card heal-card heal-after">
+          <p class="heal-label mono">After</p>
+          <p class="heal-state"><span class="dot dot-green"></span>Backup selector matched</p>
+          <code class="heal-sel">role=button[name="Publish listing"]</code>
+          <p class="heal-meta mono">1 match · after 1.6 s</p>
+          <div class="heal-foot">
+            <span class="badge badge-ok"><svg class="ic"><use href="#i-check"/></svg>Self-healed</span>
+            <span class="btn btn-outline btn-xs">Promote to primary</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <ul class="mini-feats">
+      <li><b>You stay in control.</b> A healed step is flagged, never hidden. Inspect it and promote the backup only if you agree.</li>
+      <li><b>Patient, not trigger-happy.</b> The primary selector gets a head start, so a slow page isn't mistaken for a broken one.</li>
+      <li><b>Repair in place.</b> If nothing matches, the run pauses. Click the right element on the page and the step is fixed.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Debugging -->
+<section class="block" id="debug" data-section="features" aria-labelledby="dbg-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Debugger</p>
+      <h2 id="dbg-title">Debug browser automation like a developer.</h2>
+      <p class="sec-lede">Every step is visible, inspectable and controllable. Debugging is part of every run, not a separate mode, and every run leaves a log.</p>
+    </header>
+
+    <figure class="debugger-fig">
+      <figcaption class="sr-only">Debugger paused before step 6 at a breakpoint. The inspector shows the target element with 1 match, all actionability checks passed, the network idle, and the values for this run with the password masked. Failure actions are Pick element again, Retry, Skip step, Wait for page before and Wait 1 second before.</figcaption>
+      <div class="panel debugger" aria-hidden="true">
+        <div class="dbg-bar">
+          <span class="dbg-status"><span class="dot dot-warn"></span>Paused before Step 6</span>
+          <span class="dbg-ctrls">
+            <span class="c-btn"><svg class="ic"><use href="#i-pause"/></svg>Pause</span>
+            <span class="c-btn c-primary"><svg class="ic"><use href="#i-step"/></svg>Step</span>
+            <span class="c-btn"><svg class="ic"><use href="#i-play"/></svg>Continue</span>
+            <span class="c-btn c-stop"><svg class="ic"><use href="#i-stop"/></svg>Stop</span>
+          </span>
+          <span class="dbg-speed mono">Speed: Normal · 0.5 s</span>
+        </div>
+        <div class="dbg-body">
+          <ol class="timeline">
+            <li class="tl ok"><span class="tl-n">1</span><span>navigate · /login</span></li>
+            <li class="tl ok"><span class="tl-n">2</span><span>fill · Email = <code>{{email}}</code></span></li>
+            <li class="tl ok"><span class="tl-n">3</span><span>fill · Password = <code>{{password}}</code> 🔒</span></li>
+            <li class="tl ok"><span class="tl-n">4</span><span>click · button "Sign in"</span></li>
+            <li class="tl ok"><span class="tl-n">5</span><span>wait · page settles</span></li>
+            <li class="tl cur bp"><span class="tl-n">6</span><span>select · Model = <code>{{model}}</code></span><span class="tl-bp" title="Breakpoint"></span></li>
+            <li class="tl"><span class="tl-n">7</span><span>fill · Price = <code>{{price}}</code></span></li>
+            <li class="tl bp"><span class="tl-n">8</span><span>checkpoint · Confirm before Publish</span><span class="tl-bp"></span></li>
+            <li class="tl"><span class="tl-n">9</span><span>click · button "Publish listing"</span></li>
+          </ol>
+          <div class="insp">
+            <p class="insp-h">Inspector · Step 6</p>
+            <dl class="insp-grid">
+              <dt>Element</dt><dd><code>placeholder="Select model"</code></dd>
+              <dt>Matches</dt><dd><span class="ok-t">1</span> on this page</dd>
+              <dt>Network</dt><dd><svg class="ic"><use href="#i-network"/></svg>idle · 0 pending</dd>
+            </dl>
+            <ul class="checks">
+              <li><svg class="ic"><use href="#i-check"/></svg>attached</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>visible</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>stable</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>enabled</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>receives pointer</li>
+            </ul>
+            <p class="insp-h insp-h2">Values</p>
+            <dl class="insp-grid insp-vals mono">
+              <dt>model</dt><dd>Aurora GT</dd>
+              <dt>price</dt><dd>24,500</dd>
+              <dt>password</dt><dd>••••••••</dd>
+            </dl>
+            <p class="insp-h insp-h2">If this step fails</p>
+            <div class="fixes">
+              <span class="fix"><svg class="ic"><use href="#i-target"/></svg>Pick element again</span>
+              <span class="fix"><svg class="ic"><use href="#i-retry"/></svg>Retry</span>
+              <span class="fix"><svg class="ic"><use href="#i-skip"/></svg>Skip step</span>
+              <span class="fix"><svg class="ic"><use href="#i-clock"/></svg>+ Wait for page before</span>
+              <span class="fix"><svg class="ic"><use href="#i-clock"/></svg>+ Wait 1 s before</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel runlog" id="runlog">
+        <div class="rl-head">
+          <p class="rl-title"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Run log <span class="mono">run 14 · Publish listing v3</span><span class="rl-live">live</span></p>
+          <div class="rl-filters" role="group" aria-label="Filter the run log">
+            <button type="button" data-log-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-log-filter="step" aria-pressed="false">Steps</button>
+            <button type="button" data-log-filter="net" aria-pressed="false">Network</button>
+            <button type="button" data-log-filter="heal" aria-pressed="false">Self-heal</button>
+            <button type="button" data-log-filter="error" aria-pressed="false">Errors</button>
+          </div>
+          <span class="rl-export" aria-hidden="true"><span>.csv</span><span>.json</span></span>
+        </div>
+        <ol class="rl-lines mono" aria-label="Run log lines">
+          <li data-kind="info"><time>00:00.000</time><span class="rl-k">run</span><span>Run started · sandbox.example · speed Normal</span></li>
+          <li data-kind="step"><time>00:00.190</time><span class="rl-k rl-ok">pass</span><span>Step 1 · navigate /login · 190 ms</span></li>
+          <li data-kind="step"><time>00:00.640</time><span class="rl-k rl-ok">pass</span><span>Step 2 · fill Email = {{email}} · Test-id · 120 ms</span></li>
+          <li data-kind="step"><time>00:00.810</time><span class="rl-k rl-ok">pass</span><span>Step 3 · fill Password = •••••••• · Label · 95 ms</span></li>
+          <li data-kind="heal"><time>00:02.640</time><span class="rl-k rl-heal">heal</span><span>Step 4 · Test-id "sign-in" found 0 · Role + name matched after 1.6 s</span></li>
+          <li data-kind="step"><time>00:02.650</time><span class="rl-k rl-ok">pass</span><span>Step 4 · click button "Sign in" · self-healed · 1.8 s</span></li>
+          <li data-kind="net"><time>00:02.660</time><span class="rl-k rl-net">net</span><span>GraphQL Login started</span></li>
+          <li data-kind="net"><time>00:03.050</time><span class="rl-k rl-net">net</span><span>GraphQL Login finished · 390 ms</span></li>
+          <li data-kind="step"><time>00:03.530</time><span class="rl-k rl-ok">pass</span><span>Step 5 · wait until the page settles · 480 ms</span></li>
+          <li data-kind="info"><time>00:03.540</time><span class="rl-k rl-pause">pause</span><span>Paused before Step 6 · breakpoint</span></li>
+          <li class="rl-empty" hidden>No lines of this kind in this run.</li>
+        </ol>
+        <p class="rl-foot">Saved while the run goes, kept in this browser for 7 days. Values from 🔒 variables are always masked.</p>
+      </div>
+    </figure>
+
+    <ul class="feat-row feat-row-6">
+      <li><svg class="ic"><use href="#i-pause"/></svg><b>Pause and resume</b><span>Stop before the next step at any time.</span></li>
+      <li><svg class="ic"><use href="#i-step"/></svg><b>Step-by-step</b><span>Run one step, look, run the next.</span></li>
+      <li><svg class="ic"><use href="#i-record"/></svg><b>Breakpoints</b><span>Pause right before the step you care about.</span></li>
+      <li><svg class="ic"><use href="#i-target"/></svg><b>Element inspector</b><span>Match count, visibility and actionability.</span></li>
+      <li><svg class="ic"><use href="#i-network"/></svg><b>Network state</b><span>Wait for requests, not arbitrary sleeps.</span></li>
+      <li><svg class="ic"><use href="#i-file"/></svg><b>Run logs</b><span>Every run saved with timings and self-heals. Export CSV or JSON.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. Data-driven -->
+<section class="block block-white" id="data" data-section="features" aria-labelledby="data-title">
+  <div class="wrap split split-data">
+    <div class="split-copy">
+      <p class="eyebrow">Data-driven runs</p>
+      <h2 id="data-title">One workflow. Hundreds of records.</h2>
+      <p class="sec-lede">Stop repeating the same actions by hand. Load a CSV or JSON dataset, map its columns to variables, and run one flow once per row.</p>
+      <ul class="pills-list">
+        <li><svg class="ic"><use href="#i-upload"/></svg>Upload CSV / JSON</li>
+        <li><svg class="ic"><use href="#i-braces"/></svg>Variables</li>
+        <li><svg class="ic"><use href="#i-calendar"/></svg>Date expressions</li>
+        <li><svg class="ic"><use href="#i-retry"/></svg>Run once per row</li>
+        <li><svg class="ic"><use href="#i-hand"/></svg>One checkpoint per batch</li>
+        <li><svg class="ic"><use href="#i-download"/></svg>Export results CSV</li>
+      </ul>
+    </div>
+
+    <figure class="split-visual">
+      <figcaption class="sr-only">A "Publish listing" flow with variables model, price and available connected to a dataset table of three rows: Aurora GT, 24,500, today plus 7 days; Comet 2, 18,900, today plus 14 days; Nimbus EV, 41,000, today plus 30 days. Rows 1 and 2 passed, row 3 is running.</figcaption>
+      <div class="data-viz" aria-hidden="true">
+        <div class="panel flow-mini">
+          <p class="fm-head"><img src="img/icon-128.png" alt="" width="18" height="18">Publish listing</p>
+          <ul>
+            <li><span class="s-t">select</span>Model = <code>{{model}}</code></li>
+            <li><span class="s-t">fill</span>Price = <code>{{price}}</code></li>
+            <li><span class="s-t">setDate</span>Available = <code>{{available}}</code></li>
+            <li class="cp"><span class="s-t">checkpoint</span>Once per batch</li>
+          </ul>
+        </div>
+        <svg class="data-link" viewBox="0 0 80 160" preserveAspectRatio="none"><path d="M0 40 C40 40 40 80 80 80"/><path d="M0 80 H80"/><path d="M0 120 C40 120 40 80 80 80"/></svg>
+        <div class="panel dataset">
+          <p class="ds-head"><svg class="ic"><use href="#i-table"/></svg>cars.csv <small>3 rows</small></p>
+          <table>
+            <thead><tr><th>Model</th><th>Price</th><th>Available from</th><th><span class="sr-only">Status</span></th></tr></thead>
+            <tbody>
+              <tr class="r-ok"><td>Aurora GT</td><td class="mono">24,500</td><td><code>{{today+7d}}</code></td><td><span class="r-st"><svg class="ic"><use href="#i-check"/></svg></span></td></tr>
+              <tr class="r-ok"><td>Comet 2</td><td class="mono">18,900</td><td><code>{{today+14d}}</code></td><td><span class="r-st"><svg class="ic"><use href="#i-check"/></svg></span></td></tr>
+              <tr class="r-run"><td>Nimbus EV</td><td class="mono">41,000</td><td><code>{{today+30d}}</code></td><td><span class="r-st r-spin"></span></td></tr>
+            </tbody>
+          </table>
+          <p class="ds-foot mono">2 passed · 1 running <span class="ds-exp"><svg class="ic"><use href="#i-download"/></svg>results.csv</span></p>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- 7. Flow canvas (dark) -->
+<section class="block block-dark" id="canvas" data-section="features" aria-labelledby="canvas-title">
+  <div class="wrap">
+    <header class="sec-head sec-head-dark">
+      <p class="eyebrow">Flow canvas</p>
+      <h2 id="canvas-title">See the entire workflow. Take control of every step.</h2>
+      <p class="sec-lede">Open any flow on a full-screen canvas: steps are nodes, groups are frames, in run order. Build new flows from the ones you already saved by dragging in a whole flow, one group, or a single step.</p>
+    </header>
+
+    <figure class="canvas-fig">
+      <figcaption class="sr-only">Flow canvas. A sidebar lists saved flows: Publish listing (open), Login, Verify listing and Upload photos. In the line, a Login group stacked from the saved Login flow version 7 is followed by Publish listing with subgroups Fill form and Submit, then Verify. The Upload photos flow was dropped away from the line into Not connected, where its groups Pick photos and Crop and a single Upload step wait to be dragged in. A variable check links model to the flow's variable, keeps a sensitive token private and adds the flow's site. A Color step is being dragged onto a trash zone to delete it, and a shortcut bar lists shift-drag select, Command G to group, Alt arrows to move, slash to search, Command Z to undo and Escape to go back to the panel.</figcaption>
+      <div class="canvas" aria-hidden="true">
+        <div class="cv-bar">
+          <span class="cv-title"><img src="img/icon-128.png" alt="" width="18" height="18">Publish listing <small>v3</small></span>
+          <span class="cv-tools">
+            <span class="cv-btn"><svg class="ic"><use href="#i-zap"/></svg>Auto group</span>
+            <span class="cv-btn"><svg class="ic"><use href="#i-undo"/></svg>Undo</span>
+            <span class="cv-btn cv-zoom mono">100%</span>
+            <span class="cv-btn cv-run"><svg class="ic"><use href="#i-play"/></svg>Run</span>
+          </span>
+        </div>
+        <div class="cv-body">
+          <aside class="cv-side">
+            <p class="cv-side-h">Saved flows</p>
+            <span class="cv-search mono">/ Search flows, groups, steps</span>
+            <ul class="cv-flows">
+              <li class="is-open"><b>Publish listing</b><small>v3 · open · 12 steps</small></li>
+              <li><b>Login</b><small>v7 · 3 steps</small></li>
+              <li class="is-drag"><b>Verify listing</b><small>v2 · 2 steps</small><span class="cv-cursor cv-cursor-side"><svg class="ic"><use href="#i-cursor"/></svg></span></li>
+              <li><b>Upload photos</b><small>v4 · 6 steps</small></li>
+            </ul>
+            <p class="cv-side-tip">Drag a flow into the line to stack it, or drop it aside to pick parts.</p>
+          </aside>
+
+          <div class="cv-main">
+            <div class="cv-stage">
+              <div class="frame fr-login fr-stacked">
+                <p class="fr-name">Login</p>
+                <p class="fr-from mono">⧉ from "Login" v7</p>
+                <div class="node"><span class="nd-t">navigate</span>/login</div>
+                <div class="node"><span class="nd-t">fill</span>Email</div>
+                <div class="node"><span class="nd-t">click</span>Sign in</div>
+              </div>
+              <span class="wire"></span>
+              <div class="frame fr-main">
+                <p class="fr-name">Publish listing</p>
+                <div class="sub">
+                  <p class="fr-name fr-sub">Fill form</p>
+                  <div class="node"><span class="nd-t">select</span>Model</div>
+                  <div class="node node-drag"><span class="nd-t">fill</span>Price<span class="cv-cursor"><svg class="ic"><use href="#i-cursor"/></svg></span></div>
+                  <div class="node"><span class="nd-t">setDate</span>Available from</div>
+                </div>
+                <div class="sub">
+                  <p class="fr-name fr-sub">Submit</p>
+                  <div class="node node-cp"><span class="nd-t">checkpoint</span>Confirm</div>
+                  <div class="node"><span class="nd-t">click</span>Publish listing</div>
+                </div>
+              </div>
+              <span class="wire"></span>
+              <div class="frame fr-verify fr-drop">
+                <p class="fr-name">Drop here</p>
+                <p class="fr-drop-t">Verify listing<small>stack as a group</small></p>
+              </div>
+            </div>
+
+            <div class="cv-tray">
+              <p class="cv-tray-h"><span>Not connected</span><small>Upload photos v4 · not saved until you drag a part into the line</small></p>
+              <div class="cv-parts">
+                <span class="part part-group"><i>⠿</i>Group · Pick photos<small>3 steps</small></span>
+                <span class="part part-group part-lift"><i>⠿</i>Group · Crop<small>2 steps</small></span>
+                <span class="part"><i>⠿</i><span class="nd-t">click</span>Upload</span>
+              </div>
+            </div>
+
+            <div class="cv-bottom">
+              <div class="cv-trash"><svg class="ic"><use href="#i-trash"/></svg><span>Drop a step, group or card here to delete it</span><span class="ghost-del"><span class="nd-t">fill</span>Color<span class="cv-cursor"><svg class="ic"><use href="#i-cursor"/></svg></span></span></div>
+              <p class="cv-keys mono"><span><kbd>⇧</kbd> drag select</span><span><kbd>⌘G</kbd> group</span><span><kbd>⌥←→</kbd> move</span><span><kbd>/</kbd> search</span><span><kbd>⌘Z</kbd> undo</span><span><kbd>Esc</kbd> back to panel</span></p>
+            </div>
+
+            <div class="cv-check">
+              <p class="cv-check-h"><svg class="ic"><use href="#i-shield"/></svg>Variable check · Upload photos</p>
+              <ul>
+                <li><code>{{model}}</code><span class="ck-ok">Link to this flow's model</span></li>
+                <li><code>{{token}}</code> 🔒<span class="ck-ok">kept private to its group</span></li>
+                <li><code>{{price}}</code><span class="ck-warn">type differs · Rename to upload_price</span></li>
+                <li><span class="mono">site</span><span class="ck-ok">sandbox.example added</span></li>
+              </ul>
+              <p class="cv-check-btns"><span class="cv-btn">Rename</span><span class="cv-btn cv-run">Stack</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <ul class="feat-row feat-row-dark feat-row-6">
+      <li><svg class="ic"><use href="#i-layers"/></svg><b>Groups and subgroups</b><span>Login, Publish, Verify: two levels, kept whole.</span></li>
+      <li><svg class="ic"><use href="#i-cursor"/></svg><b>Drag, reorder, undo</b><span>Move steps and groups; invalid drops explain why. Every edit can be undone.</span></li>
+      <li><svg class="ic"><use href="#i-zap"/></svg><b>Auto group</b><span>One click groups steps by stage and form section.</span></li>
+      <li><svg class="ic"><use href="#i-swap"/></svg><b>Stack saved flows</b><span>Drag a saved flow from the sidebar into the line. It arrives as one group.</span></li>
+      <li><svg class="ic"><use href="#i-grid"/></svg><b>Take only what you need</b><span>Drop a flow aside, then drag in one group or a single step.</span></li>
+      <li><svg class="ic"><use href="#i-shield"/></svg><b>Variable check</b><span>Link, rename or keep private before anything is stacked. Sources stay unchanged.</span></li>
+      <li><svg class="ic"><use href="#i-trash"/></svg><b>Delete by drag</b><span>Drop a step, group or card on the trash. Changed your mind? Undo.</span></li>
+      <li><svg class="ic"><use href="#i-kbd"/></svg><b>Keyboard first</b><span>Shift-drag to select, ⌘G to group, Alt + arrows to move, / to search.</span></li>
+      <li><svg class="ic"><use href="#i-braces"/></svg><b>Edit values in place</b><span>Click a fill or select step to change its value; a {{variable}} updates every step that uses it.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. Evidence & Playwright -->
+<section class="block block-white" id="evidence" data-section="features" aria-labelledby="ev-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Evidence and export</p>
+      <h2 id="ev-title">Automation you can inspect. Evidence you can share.</h2>
+    </header>
+
+    <div class="ev-grid">
+      <article class="card ev-card">
+        <h3><svg class="ic"><use href="#i-image"/></svg>Visual execution evidence</h3>
+        <p>Capture each step as screenshots, a video, or a <b>chronophotograph</b>: one PNG that shows the whole run in order, so a reviewer can check it at a glance.</p>
+        <div class="chrono" aria-hidden="true">
+          <div class="chrono-band"><b>Publish listing</b><span class="mono">11 passed · 1 failed</span></div>
+          <p class="chrono-group">Fill form</p>
+          <div class="chrono-row">
+            <span class="fr"><i></i><em>1 · navigate</em></span><span class="fr"><i></i><em>2 · select</em></span><span class="fr"><i></i><em>3 · fill</em></span><span class="fr"><i></i><em>4 · setDate</em></span>
+          </div>
+          <p class="chrono-group chrono-bad">Submit</p>
+          <div class="chrono-row">
+            <span class="fr"><i></i><em>5 · checkpoint</em></span><span class="fr fr-bad"><i></i><em>6 · click FAILED</em></span><span class="fr"><i></i><em>7 · assert</em></span><span class="fr fr-empty"></span>
+          </div>
+        </div>
+        <ul class="fmt">
+          <li><svg class="ic"><use href="#i-image"/></svg>Images (.zip)</li>
+          <li><svg class="ic"><use href="#i-video"/></svg>Video (.webm)</li>
+          <li><svg class="ic"><use href="#i-grid"/></svg>Chronophotograph (.png)</li>
+          <li><svg class="ic"><use href="#i-layers"/></svg>By group</li>
+        </ul>
+      </article>
+
+      <article class="card ev-card">
+        <h3><svg class="ic"><use href="#i-code"/></svg>Playwright in. Playwright out.</h3>
+        <p>Import existing Playwright specs as editable flows. Export Saber flows as Playwright TypeScript tests for your CI.</p>
+        <div class="pw" aria-hidden="true">
+          <div class="pw-flow">
+            <p class="pw-h">Saber flow</p>
+            <span class="pw-g">Fill form</span>
+            <span class="pw-s"><b>select</b> Model</span>
+            <span class="pw-s"><b>fill</b> Price</span>
+            <span class="pw-g">Submit</span>
+            <span class="pw-s"><b>click</b> Publish listing</span>
+            <span class="pw-s"><b>assert</b> Listing published</span>
+          </div>
+          <span class="pw-swap"><svg class="ic"><use href="#i-swap"/></svg></span>
+          <pre class="code"><span class="c-file">publish-listing.spec.ts</span><code><span class="tk">import</span> { test, expect } <span class="tk">from</span> <span class="ts">'@playwright/test'</span>;
+
+<span class="tf">test</span>(<span class="ts">'Publish listing'</span>, <span class="tk">async</span> ({ page }) =&gt; {
+  <span class="tk">await</span> test.<span class="tf">step</span>(<span class="ts">'Fill form'</span>, <span class="tk">async</span> () =&gt; {
+    <span class="tk">await</span> page.<span class="tf">getByPlaceholder</span>(<span class="ts">'Select model'</span>).<span class="tf">click</span>();
+    <span class="tk">await</span> page.<span class="tf">getByRole</span>(<span class="ts">'option'</span>, { name: model }).<span class="tf">click</span>();
+    <span class="tk">await</span> page.<span class="tf">getByTestId</span>(<span class="ts">'price-input'</span>).<span class="tf">fill</span>(price);
+  });
+  <span class="tk">await</span> test.<span class="tf">step</span>(<span class="ts">'Submit'</span>, <span class="tk">async</span> () =&gt; {
+    <span class="tc">// checkpoint: Confirm before Publish</span>
+    <span class="tk">await</span> page.<span class="tf">getByRole</span>(<span class="ts">'button'</span>, { name: <span class="ts">'Publish listing'</span> }).<span class="tf">click</span>();
+    <span class="tk">await</span> <span class="tf">expect</span>(page.<span class="tf">getByText</span>(<span class="ts">'Listing published'</span>)).<span class="tf">toBeVisible</span>();
+  });
+});</code></pre>
+        </div>
+        <ul class="fmt">
+          <li><svg class="ic"><use href="#i-file"/></svg>Flow JSON</li>
+          <li><svg class="ic"><use href="#i-code"/></svg>.spec.ts export</li>
+          <li><svg class="ic"><use href="#i-upload"/></svg>.spec.ts import</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Security -->
+<section class="block" id="security" data-section="security" aria-labelledby="sec-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Security and privacy</p>
+      <h2 id="sec-title">Your browser. Your data. Your control.</h2>
+      <p class="sec-lede">Saber is built local-first, with permissions you grant one site at a time and guardrails around every action that changes data.</p>
+    </header>
+
+    <ul class="sec-grid">
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-laptop"/></svg></span><h3>Local-first architecture</h3><p>No backend, no cloud storage, no account. Flows, settings and run logs stay in your browser.</p></li>
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-key"/></svg></span><h3>Least-privilege permissions</h3><p><code>localhost</code> is allowed by default. Every other website needs your explicit permission.</p></li>
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-ban"/></svg></span><h3>Production protection</h3><p>Each flow lists the sites it may run on, and a configurable production denylist always blocks the hosts you name.</p></li>
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-eyeoff"/></svg></span><h3>Sensitive data protection</h3><p>Passwords and values that look like personal data are never written into steps; they become masked variables.</p></li>
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-lock"/></svg></span><h3>Encrypted local secrets</h3><p>Choose to keep a sensitive value and it is encrypted on your device, never exported, logged or shown.</p></li>
+      <li class="card sec-card"><span class="sec-ic"><svg class="ic"><use href="#i-hand"/></svg></span><h3>Safe execution</h3><p>Checkpoints ask before destructive actions such as Submit, Delete, Send or Pay.</p></li>
+    </ul>
+
+    <p class="sec-statement"><svg class="ic"><use href="#i-shield"/></svg>Your automation stays on your device. You decide where it runs and when it executes.</p>
+  </div>
+</section>
+
+<!-- 10. Final CTA -->
+<section class="final" id="get" data-section="cta" aria-labelledby="get-title">
+  <div class="grid-bg grid-bg-final" aria-hidden="true"></div>
+  <div class="wrap final-inner">
+    <img class="final-logo" src="img/icon-128.png" alt="" width="64" height="64">
+    <h2 id="get-title">Make repetitive browser work a thing of the past.</h2>
+    <p class="sec-lede">Record your first workflow, inspect every step, and replay it with confidence. Saber is free.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="#get" data-link="get"><svg class="ic"><use href="#i-chrome"/></svg>Get Saber</a>
+      <a class="btn btn-ghost btn-lg" href="#get" data-link="contact"><svg class="ic"><use href="#i-chat"/></svg>Talk to the team</a>
+    </div>
+    <p class="fine">Built for Chrome. Designed for reliable browser automation.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span class="brand brand-sm"><img src="img/icon-128.png" alt="" width="22" height="22">Saber</span>
+    <span class="foot-note">Free Chrome extension · Chrome 116 or later</span>
+    <nav aria-label="Footer">
+      <a href="#how">Product</a>
+      <a href="#selectors">Features</a>
+      <a href="#security">Security</a>
+      <a href="docs.html" data-link="docs">Documentation</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

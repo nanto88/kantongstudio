@@ -1,0 +1,631 @@
+<!doctype html>
+<!-- Classification: PUBLIC once reviewed; DRAFT until the owner approves. Saber documentation. Static page, no build step. No inline script or style (CSP in _headers). Facts checked against the smart_recorder source (flow/types.ts, selector/types.ts, canvas.ts, manifest.json) and docs/user-guide.md. Sample data is made-up car listings. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber docs: record, replay and debug browser flows</title>
+<meta name="description" content="Saber documentation: install, record, selectors, self-healing, running and debugging, run logs, variables and datasets, groups, the flow canvas, evidence, import and export, and the flow file reference.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-128.png">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body class="docs">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="d-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="d-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="d-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="d-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></symbol>
+  <symbol id="d-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="d-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="d-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</svg>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="dnav">
+  <div class="dnav-inner">
+    <button class="dnav-menu" type="button" aria-controls="dside" aria-expanded="false" hidden><svg class="ic" aria-hidden="true"><use href="#d-menu"/></svg><span class="sr-only">Open the menu</span></button>
+    <a class="brand" href="index.html" aria-label="Saber home"><img src="img/icon-128.png" alt="" width="28" height="28">Saber</a>
+    <span class="dnav-tag">Docs</span>
+    <div class="dsearch" role="search" hidden>
+      <label class="sr-only" for="ds-q">Search the docs</label>
+      <svg class="ic" aria-hidden="true"><use href="#d-search"/></svg>
+      <input id="ds-q" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="ds-results" aria-expanded="false">
+      <kbd class="ds-key" aria-hidden="true">/</kbd>
+      <ul id="ds-results" class="ds-results" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
+    <div class="dnav-right">
+      <a class="dnav-link" href="index.html"><svg class="ic" aria-hidden="true"><use href="#d-back"/></svg>Product</a>
+      <a class="btn btn-primary btn-sm" href="index.html#get" data-link="get">Get Saber</a>
+    </div>
+  </div>
+</header>
+
+<div class="dlayout">
+
+<nav class="dside" id="dside" aria-label="Documentation">
+  <p class="dside-h">Getting started</p>
+  <ul>
+    <li><a href="#introduction">Introduction</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#quick-start">Quick start</a></li>
+  </ul>
+  <p class="dside-h">Guides</p>
+  <ul>
+    <li><a href="#recording">Recording</a></li>
+    <li><a href="#selectors">Selectors</a></li>
+    <li><a href="#self-healing">Self-healing</a></li>
+    <li><a href="#running">Running flows</a></li>
+    <li><a href="#debugging">Debugging</a></li>
+    <li><a href="#run-logs">Run logs</a></li>
+    <li><a href="#variables">Variables and datasets</a></li>
+    <li><a href="#groups">Groups</a></li>
+    <li><a href="#canvas">Flow canvas</a></li>
+    <li><a href="#evidence">Step evidence</a></li>
+    <li><a href="#import-export">Import, export and Playwright</a></li>
+  </ul>
+  <p class="dside-h">Reference</p>
+  <ul>
+    <li><a href="#ref-steps">Step types</a></li>
+    <li><a href="#ref-strategies">Selector strategies</a></li>
+    <li><a href="#ref-dates">Date expressions</a></li>
+    <li><a href="#ref-flow">Flow file format</a></li>
+    <li><a href="#ref-shortcuts">Keyboard shortcuts</a></li>
+    <li><a href="#ref-defaults">Default timings and limits</a></li>
+  </ul>
+  <p class="dside-h">Security</p>
+  <ul>
+    <li><a href="#safety">Safety and privacy</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+  </ul>
+</nav>
+
+<main class="dmain" id="content">
+<article class="prose">
+
+<!-- ================= Getting started ================= -->
+<section class="doc-sec" id="introduction" aria-labelledby="introduction-h">
+  <p class="crumb">Getting started</p>
+  <h1 id="introduction-h">Introduction</h1>
+  <p class="lead">Saber is a free Chrome extension. It records what you do in a web app and replays it as a <b>flow</b>: a list of steps you can read, edit, debug and share.</p>
+  <p>Every step remembers several ways to find its element. Saber does not use random IDs, so a flow keeps working after the app re-renders or ships a new release.</p>
+
+  <h3 id="concepts">Key ideas</h3>
+  <dl class="defs">
+    <dt>Flow</dt><dd>A named list of steps, saved in this browser. You can export it as a JSON file or a Playwright test.</dd>
+    <dt>Step</dt><dd>One action or check, for example <code>fill</code> Price, <code>click</code> Publish listing or <code>assert</code> text. See <a href="#ref-steps">Step types</a>.</dd>
+    <dt>Selector</dt><dd>One way to find an element: test-id, role and name, label, placeholder and more. Each step keeps a ranked list. See <a href="#selectors">Selectors</a>.</dd>
+    <dt>Checkpoint</dt><dd>A stop before an action that changes data, such as Publish, Save or Delete. The run asks you before it continues.</dd>
+    <dt>Variable</dt><dd>A value written as <code>{{name}}</code>. Variables come from you, from a dataset row, or from a value a step extracts.</dd>
+    <dt>Group</dt><dd>A named part of a flow, such as Login or Publish listing. Groups can hold one level of subgroups.</dd>
+  </dl>
+
+  <div class="callout callout-info"><svg class="ic" aria-hidden="true"><use href="#d-info"/></svg><div><p><b>Local-first.</b> Saber needs no account. Flows, run logs and kept values stay in this browser.</p></div></div>
+</section>
+
+<section class="doc-sec" id="install" aria-labelledby="install-h">
+  <p class="crumb">Getting started</p>
+  <h2 id="install-h">Install</h2>
+  <p>Saber needs Chrome 116 or later.</p>
+  <ol class="numbered">
+    <li>Open the <a href="index.html#get" data-link="get">Saber page in the Chrome Web Store</a> and click <b>Add to Chrome</b>.</li>
+    <li>Pin the extension. Click its icon to open the <b>side panel</b>.</li>
+    <li>Open the web app you want to automate.</li>
+  </ol>
+
+  <h3 id="site-access">Site access</h3>
+  <p>Saber runs on <code>localhost</code> out of the box. On any other site, the panel says it is not allowed there yet and shows two buttons:</p>
+  <ul>
+    <li><b>Allow on this site</b>: this site only.</li>
+    <li><b>Allow on all sites</b>: every http and https site from now on. You can change this later in <b>Settings → Site access</b>.</li>
+  </ul>
+  <p>Chrome asks you to confirm once. Hosts on the <a href="#safety">production denylist</a> stay blocked either way.</p>
+</section>
+
+<section class="doc-sec" id="quick-start" aria-labelledby="quick-start-h">
+  <p class="crumb">Getting started</p>
+  <h2 id="quick-start-h">Quick start</h2>
+  <p>Record a short flow on a form, replay it, then export it. The examples on this page use a made-up "New car listing" form.</p>
+  <ol class="numbered">
+    <li>Open the page where the flow starts.</li>
+    <li>In the side panel, press <b>● Record new</b>. The panel shows <b>● recording</b>.</li>
+    <li>Use the app as you normally do: pick a model, type a price, press <b>Publish listing</b>.</li>
+    <li>Press <b>■ Stop</b>. Each action is now a step.</li>
+    <li>Press <b>▶ Run</b>. At the checkpoint before Publish, press <b>Continue</b>.</li>
+    <li>Open <b>Export ▾</b> and choose <b>Flow JSON</b> or <b>Playwright test</b>.</li>
+  </ol>
+  <p>The recorded flow looks like this in the panel:</p>
+  <pre class="code" data-lang="flow"><code><span class="c-c">1</span>  navigate      {{origin}}/listings/new
+<span class="c-c">2</span>  selectOption  Model = <span class="c-s">{{model}}</span>          <span class="c-k">Test-id</span>
+<span class="c-c">3</span>  fill          Price = <span class="c-s">{{price}}</span>          <span class="c-k">Test-id</span>
+<span class="c-c">4</span>  setDate       Available from = <span class="c-s">{{today+7d}}</span>  <span class="c-k">Label</span>
+<span class="c-c">5</span>  check         Feature on home page     <span class="c-k">Role + name</span>
+<span class="c-c">6</span>  checkpoint    Confirm before Publish listing
+<span class="c-c">7</span>  click         button "Publish listing" <span class="c-k">Test-id</span>
+<span class="c-c">8</span>  assert        text "Listing published"</code></pre>
+  <div class="callout callout-tip"><svg class="ic" aria-hidden="true"><use href="#d-tip"/></svg><div><p>No extension yet? Try the <a href="index.html#try">playground on the product page</a>. It records and replays a form in the page itself.</p></div></div>
+</section>
+
+<!-- ================= Guides ================= -->
+<section class="doc-sec" id="recording" aria-labelledby="recording-h">
+  <p class="crumb">Guides</p>
+  <h2 id="recording-h">Recording</h2>
+  <p>Press <b>● Record new</b>, use the app, then press <b>■ Stop</b>. The recorder writes steps you can read, not raw events:</p>
+  <ul>
+    <li>Typing in a field becomes one <code>fill</code> step.</li>
+    <li>"Open a dropdown, then pick an option" becomes one <code>selectOption</code>, even when the list is drawn outside the field.</li>
+    <li>Clicks in a date picker become one <code>setDate</code>.</li>
+    <li>GraphQL requests the page made become <code>waitForNetwork</code> steps.</li>
+    <li>A <code>checkpoint</code> is added before buttons such as Submit, Create, Save, Delete, Send or Pay.</li>
+  </ul>
+
+  <h3 id="recording-personal">Passwords and personal data</h3>
+  <p>What you type into a password field, or a value that looks like personal data (national ID numbers, tax IDs, card numbers, e-mail, phone), never goes into a step. The step gets a 🔒 variable named after the field, such as <code>{{password}}</code> or <code>{{email}}</code>.</p>
+  <p>When you press <b>■ Stop</b>, the panel asks whether to keep what you typed in those fields:</p>
+  <ul>
+    <li><b>Keep</b> stores the value encrypted on this computer, for this flow's runs only.</li>
+    <li><b>Don't keep</b> drops it. The run asks for it next time.</li>
+  </ul>
+  <p>Kept values are never part of the flow, an export, a run log or a screenshot, and are never shown again.</p>
+
+  <h3 id="recording-groups">Recording into groups</h3>
+  <p>While recording, type a name and press <b>⤓ Save group &amp; continue</b>. The steps since the last saved group become a group, and recording goes on into the next one. To add steps to an existing group, open its <b>⋯</b> menu and choose <b>● Record into this group</b>.</p>
+</section>
+
+<section class="doc-sec" id="selectors" aria-labelledby="selectors-h">
+  <p class="crumb">Guides</p>
+  <h2 id="selectors-h">Selectors</h2>
+  <p>For each element, Saber makes every selector it can, checks how many elements each one finds, and ranks them. The active selector is the one a run uses. The others are backups for <a href="#self-healing">self-healing</a>.</p>
+  <p>Open a step (▸) to see:</p>
+  <ul>
+    <li><b>Strategy chips</b>, each with its score. One click makes a chip the active selector. Scores are in <a href="#ref-strategies">Selector strategies</a>.</li>
+    <li><b>Rejected chips</b>, struck through. A chip is rejected when its value is random or changes, for example an ID such as <code>sel-feIb</code>. Hover over it to see why.</li>
+    <li><b>Why?</b>: the checks behind each score, for example "position 1 in a numbered list".</li>
+    <li><b>Scope</b>: where the selector searches, for example <code>dialog "Publish listing?" › button "Publish"</code>. Press ✕ to remove a part.</li>
+    <li><b>⌖ Pick on page</b>: click the element in the page to make the step's selectors again.</li>
+    <li><b>Highlight</b> and <b>Check matches</b>: outline the element, or count matches for each strategy.</li>
+    <li><b>Edit raw</b>: change the active selector as JSON. It is validated before it is saved.</li>
+  </ul>
+
+  <h3 id="selectors-hover">Find a step from the page</h3>
+  <p>With a flow open, hover an element in the page. If a step uses it, the page outlines it with the step's label, and the panel scrolls to the step. It also works the other way: hover a step card to outline its element in the page.</p>
+
+  <h3 id="selectors-stability">Verify stability</h3>
+  <p><b>Verify stability</b> reloads the page and checks which stored IDs or test-ids changed. Changed values are moved down the ranking, and counter patterns are learned as rules for that site.</p>
+</section>
+
+<section class="doc-sec" id="self-healing" aria-labelledby="self-healing-h">
+  <p class="crumb">Guides</p>
+  <h2 id="self-healing-h">Self-healing</h2>
+  <p>Each step keeps several selectors. If the active one finds nothing, the run uses a backup. The step card then says <b>Self-healed</b>, with the selector that worked and how long it took.</p>
+  <ol class="numbered">
+    <li>The active selector gets a head start (1.5 s by default), so a slow page is not mistaken for a broken selector.</li>
+    <li>The backups are tried in rank order.</li>
+    <li>When nothing is found by the step's timeout, the backups get extra time (3 s by default). The error then says "(+3 s self-heal)".</li>
+  </ol>
+  <p>Press <b>Promote to primary</b> to make the selector that worked the active one. Change both timings in <b>Settings → Self-heal</b>.</p>
+  <div class="callout callout-info"><svg class="ic" aria-hidden="true"><use href="#d-info"/></svg><div><p>A healed step is always flagged and never hidden. You decide whether to promote the backup.</p></div></div>
+</section>
+
+<section class="doc-sec" id="running" aria-labelledby="running-h">
+  <p class="crumb">Guides</p>
+  <h2 id="running-h">Running flows</h2>
+  <p><b>▶ Run</b> plays the flow in the tab the panel is attached to. A run box at the top of the <b>Steps</b> tab shows the status, the controls and any error. Each step card shows whether it passed.</p>
+
+  <h3 id="running-checkpoints">Checkpoints</h3>
+  <p>A checkpoint asks before each action that changes data: <b>Continue</b>, <b>Skip the next action</b> or <b>Stop</b>. Tick <b>Don't ask again for this run</b> and press <b>Continue all</b> to let the later checkpoints of this run continue. The next run asks again.</p>
+
+  <h3 id="running-waiting">Waiting between steps</h3>
+  <ul>
+    <li>Every step waits up to 10 s for its element to be visible, stable and clickable. Change this per step with <code>timeoutMs</code>.</li>
+    <li>When a click or a navigation changes the URL, the next step waits until the page stops changing: no elements added or removed for 0.5 s, for at most 8 s.</li>
+    <li><b>+ Wait (ms) before</b> adds a fixed pause (1000 ms by default) before a step.</li>
+    <li><b>+ Wait for page before</b> waits until the page settles, and optionally until the URL contains a text. It fails if that text does not appear within 15 s.</li>
+  </ul>
+
+  <h3 id="running-speed">Run speed</h3>
+  <p>Set <b>Speed</b> in the run box to watch each step. You can change it during a run.</p>
+  <table>
+    <thead><tr><th>Speed</th><th>Pause after each step</th></tr></thead>
+    <tbody>
+      <tr><td>Fast (default)</td><td>none</td></tr>
+      <tr><td>Normal</td><td>0.5 s</td></tr>
+      <tr><td>Slow</td><td>1.5 s</td></tr>
+      <tr><td>Very slow</td><td>3 s</td></tr>
+      <tr><td>Custom…</td><td>0 to 60000 ms</td></tr>
+    </tbody>
+  </table>
+  <p>Speed only adds time between steps. To wait for the page, use <b>+ Wait for page before</b>.</p>
+</section>
+
+<section class="doc-sec" id="debugging" aria-labelledby="debugging-h">
+  <p class="crumb">Guides</p>
+  <h2 id="debugging-h">Debugging</h2>
+  <p>Debugging is part of every run. There is no separate debug mode.</p>
+  <table>
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pause</b></td><td>Stops before the next step.</td></tr>
+      <tr><td><b>Step ▸</b></td><td>Runs one step, then pauses.</td></tr>
+      <tr><td><b>Continue ▶</b></td><td>Runs to the next breakpoint.</td></tr>
+      <tr><td><b>Pause before every step</b></td><td>Turns the run into a step-through. You can switch it on or off during a run.</td></tr>
+      <tr><td><b>⏸ Pause here</b></td><td>Sets a breakpoint on a step. Cards with one show ⏸.</td></tr>
+      <tr><td><b>Test this step</b></td><td>Runs one step against the page as it is now.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="debugging-inspector">Inspector</h3>
+  <p>When a run is paused, the inspector shows the element the step will use, the match count, the actionability checks (attached, visible, stable, enabled, receives pointer), the network state and the values. Sensitive values are masked.</p>
+
+  <h3 id="debugging-failures">When a step fails</h3>
+  <p>The run pauses instead of ending. The failed step is outlined in red and opened. It says what went wrong and lists each selector it tried, with how many elements each one found. The fixes are on the card:</p>
+  <ul class="chips">
+    <li>⌖ Pick element again</li><li>Retry</li><li>Skip step</li><li>+ Wait for page before</li><li>+ Wait 1 s before</li><li>Stop</li>
+  </ul>
+  <p>A wait you add before the failed step runs first when you press <b>Retry</b>.</p>
+</section>
+
+<section class="doc-sec" id="run-logs" aria-labelledby="run-logs-h">
+  <p class="crumb">Guides</p>
+  <h2 id="run-logs-h">Run logs</h2>
+  <p>Each run's log is saved while the run goes. It is still there after you close the panel or Chrome, including a run that stopped on a failure or was cut off.</p>
+  <ul>
+    <li>The <b>Logs</b> tab lists this flow's runs, newest first. Tick <b>All flows</b> to see every flow.</li>
+    <li>Each row shows the status, start time, duration, and steps passed and failed.</li>
+    <li>Open a run to see its full log, the error with "Failed at Step N", and the results table.</li>
+    <li><b>Export log (.csv)</b> or <b>(.json)</b> saves it as a file. The CSV has a <code>group</code> column.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-ok">passed</span></td><td>Every step passed.</td></tr>
+      <tr><td><span class="pill pill-bad">failed</span></td><td>The run stopped on a failure and was not retried.</td></tr>
+      <tr><td><span class="pill pill-warn">interrupted</span></td><td>Chrome or the extension closed during the run.</td></tr>
+      <tr><td><span class="pill pill-live">· live</span></td><td>The run is still going.</td></tr>
+    </tbody>
+  </table>
+  <p>Logs stay in this browser only. They are deleted after 7 days by default, and at most 50 runs are kept. Steps are named by number, action and group, for example <code>Publish listing › Fill form › Step 3 · fill</code>.</p>
+</section>
+
+<section class="doc-sec" id="variables" aria-labelledby="variables-h">
+  <p class="crumb">Guides</p>
+  <h2 id="variables-h">Variables and datasets</h2>
+  <p>Write a variable as <code>{{name}}</code> in any step value. Manage them on the <b>Variables &amp; data</b> tab:</p>
+  <ul>
+    <li>Add variables, set a type and a default, and mark them 🔒 sensitive. Sensitive values are never stored in the flow or exported.</li>
+    <li><b>Make step values variables</b> turns typed values into <code>{{variables}}</code>.</li>
+    <li>Values "for this run" stay in memory and are gone when the panel closes.</li>
+  </ul>
+
+  <h3 id="variables-scopes">Flow and group variables</h3>
+  <p>A <b>flow</b> variable is seen by every step. A <b>group</b> variable belongs to one top-level group and its subgroups. A step looks up <code>{{price}}</code> in its group first, then in the flow. Values that steps extract go to the flow, so later groups can use them.</p>
+
+  <h3 id="variables-site">Site</h3>
+  <p><code>{{origin}}</code> stands for the site the flow runs on. Leave it empty to use the open tab's site. <b>Sites this flow may run on</b> lists where the flow is allowed. A navigate step may only open a site in that list.</p>
+
+  <h3 id="variables-datasets">Datasets</h3>
+  <p>Load a CSV or JSON file, map its columns to variables, then press <b>Run all steps once per row</b>. Each checkpoint asks once for the whole batch. The dataset stays in memory only.</p>
+  <pre class="code" data-lang="csv"><code><span class="c-k">model,price,color</span>
+Aurora GT,24500,Midnight blue
+Comet 2,18900,Pearl white
+Nimbus EV,41000,Graphite</code></pre>
+  <p>After a batch run, <b>Export results CSV</b> gives one row per dataset row, with the status, the error and the extracted values (for example the listing ID).</p>
+</section>
+
+<section class="doc-sec" id="groups" aria-labelledby="groups-h">
+  <p class="crumb">Guides</p>
+  <h2 id="groups-h">Groups</h2>
+  <p>Arrange steps in groups, such as <i>Login</i>, <i>Publish listing</i> and <i>Verify</i>. A group can hold subgroups (<i>Publish listing › Fill form</i>), with <b>2 levels at most</b>. A group always holds whole <code>if</code>, <code>repeat</code> and <code>forEachRow</code> blocks.</p>
+  <ul>
+    <li><b>+ Add group</b> adds an empty group at the end. Click a group's name to rename it.</li>
+    <li><b>⚡ Auto group</b> puts every step that is not in a group into groups: one per stage (a stage ends after Save, Submit, Login, Next and similar, or when the page changes), with a subgroup per form section. <b>Undo auto group</b> stays until you press <b>Keep</b>.</li>
+    <li><b>Group selected</b>: click step numbers (shift-click for a range), type a name, then press <b>Group selected</b>.</li>
+    <li>Drag a step by <b>⠿</b> onto a group or a step. <b>⇄</b> on a step moves it to any group.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Group header</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>▸ / ▾</td><td>Collapses or opens the group.</td></tr>
+      <tr><td>Skip</td><td>Leaves the group out of runs until the panel closes. Never saved.</td></tr>
+      <tr><td>⏸</td><td>Pauses before the group's first step.</td></tr>
+      <tr><td>▶ Run group</td><td>Runs only that group.</td></tr>
+      <tr><td>▶ From here</td><td>Runs from that group to the end.</td></tr>
+      <tr><td>⋯</td><td>Record into this group, move, make subgroup, save as flow, ungroup, delete.</td></tr>
+    </tbody>
+  </table>
+  <p>After a run, each group shows <span class="pill pill-ok">✓ Passed</span> or <span class="pill pill-bad">✕ Failed</span>.</p>
+</section>
+
+<section class="doc-sec" id="canvas" aria-labelledby="canvas-h">
+  <p class="crumb">Guides</p>
+  <h2 id="canvas-h">Flow canvas</h2>
+  <p>The canvas shows the whole flow full screen: steps are nodes, groups are frames, in run order. Open it with <b>⧉ Stack in canvas</b> or <b>⤢</b> in the panel, or press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>F</kbd> (<kbd>Ctrl</kbd><kbd>⇧</kbd><kbd>F</kbd> on Windows and Linux). The same keys go back to the panel.</p>
+
+  <h3 id="canvas-editing">Editing</h3>
+  <ul>
+    <li>Drag steps and groups to reorder them. A drop that is not allowed says why.</li>
+    <li>Shift-drag on empty space to box-select steps, or shift-click and ⌘-click steps. Press <kbd>⌘</kbd><kbd>G</kbd> to group them.</li>
+    <li><kbd>Alt</kbd><kbd>←</kbd> and <kbd>Alt</kbd><kbd>→</kbd> move the selected steps.</li>
+    <li>Press <kbd>/</kbd> to search steps. <kbd>Enter</kbd> goes to the next match, <kbd>⇧</kbd><kbd>Enter</kbd> to the one before.</li>
+    <li>Every edit can be undone with <kbd>⌘</kbd><kbd>Z</kbd> and redone with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd>.</li>
+  </ul>
+
+  <h3 id="canvas-delete">Delete by drag</h3>
+  <p>When you drag a step, a group or a card from "Not connected", a trash zone shows at the bottom of the canvas. Drop the item on it to delete it. You can also select steps and press <kbd>Delete</kbd> or <kbd>Backspace</kbd>. Changed your mind? Press <kbd>⌘</kbd><kbd>Z</kbd>.</p>
+
+  <h3 id="canvas-stacking">Stacking saved flows</h3>
+  <p>Build a new flow from flows you already saved. The sidebar lists them.</p>
+  <ol class="numbered">
+    <li><b>Drag a saved flow into the line</b> to stack all of it. A flow without groups becomes one group named after it.</li>
+    <li>Or <b>drop it away from the line</b>. It goes to <b>Not connected</b>, where you drag in only the groups or single steps you need. Nothing is saved until a part is in the line.</li>
+    <li>Check the <b>variable check</b>, then press <b>Stack</b>.</li>
+  </ol>
+  <p>A stacked piece is a <b>copy</b>. Its group header shows <code>⧉ from "Login" v7</code>, plus "source is now v9" when the saved flow changed later. The saved flow itself is never changed. A third group level is never made: deeper groups are flattened.</p>
+
+  <h3 id="canvas-variable-check">Variable check</h3>
+  <p>A stacked piece keeps its variables in its own group. The check only asks about values it needs from outside:</p>
+  <ul>
+    <li><b>Link</b> to the flow's variable (the default), or keep it private.</li>
+    <li>A different type blocks <b>Stack</b> until you choose: keep this flow's, use the saved one's, keep private, or <b>Rename</b> (suggested as the group name plus the variable, for example <code>upload_price</code>).</li>
+    <li>Sensitive on one side only defaults to <b>Make both 🔒</b>.</li>
+    <li>Sites of the saved flow are added. A site on the production denylist blocks the stack.</li>
+  </ul>
+</section>
+
+<section class="doc-sec" id="evidence" aria-labelledby="evidence-h">
+  <p class="crumb">Guides</p>
+  <h2 id="evidence-h">Step evidence</h2>
+  <p>In the run box, set <b>Capture each step</b>:</p>
+  <table>
+    <thead><tr><th>Option</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>★ Chronophotograph</td><td>The whole run in one PNG, in step order, under a title band with the flow name, start time and totals. Recommended.</td></tr>
+      <tr><td>★ Chronophotograph by group</td><td>One section per group, each under a band with the group name and its counts.</td></tr>
+      <tr><td>Images (.zip)</td><td>One image per step.</td></tr>
+      <tr><td>Video (.webm)</td><td>Each image for 1.5 s (3 s for a failure).</td></tr>
+      <tr><td>Images + video</td><td>Both.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Highlight element</b> outlines the step's element. <b>Show selector</b> writes the selector next to it.</li>
+    <li>Each image has a caption bar: the step, passed or FAILED, and the time.</li>
+    <li>Password fields and fields typed from 🔒 variables are blurred. Other data on the page is not, so share these files like any screenshot of the app.</li>
+    <li>Captures stay in memory until you download them. Capturing adds about 0.5 s per step.</li>
+  </ul>
+  <p>Every export goes to Chrome's Downloads folder. <b>Settings → Downloads</b> sets a subfolder or asks where to save each file.</p>
+</section>
+
+<section class="doc-sec" id="import-export" aria-labelledby="import-export-h">
+  <p class="crumb">Guides</p>
+  <h2 id="import-export-h">Import, export and Playwright</h2>
+  <h3 id="ie-json">Flow JSON</h3>
+  <ul>
+    <li><b>Export ▾ → Flow JSON (.json)</b> saves the flow. Sensitive values are always removed. <b>Copy flow JSON</b> puts the same JSON on the clipboard.</li>
+    <li><b>Import ▾ → Flow JSON</b> or <b>Paste flow JSON</b> checks the file first and shows a summary: sites, checkpoints, sensitive variables, removed values, personal data typed as plain text, and undefined variables. Nothing is saved until you press <b>Import</b>.</li>
+    <li>Pick several files at once to review them one by one. With two or more, <b>Stack into a new flow</b> opens the stack dialog.</li>
+  </ul>
+
+  <h3 id="ie-playwright-export">Export to Playwright</h3>
+  <p><b>Export ▾ → Playwright test (.spec.ts)</b> writes a test that uses Playwright's own locators. Actions are wrapped in <code>waitForResponse</code> for the recorded GraphQL operations, checkpoints become comments, and sensitive values come from <code>SR_*</code> environment variables.</p>
+  <pre class="code" data-lang="ts"><code><span class="c-c">// publish-listing.spec.ts (shortened)</span>
+<span class="c-k">import</span> { test, expect } <span class="c-k">from</span> <span class="c-s">'@playwright/test'</span>;
+
+test(<span class="c-s">'Publish listing'</span>, <span class="c-k">async</span> ({ page }) =&gt; {
+  <span class="c-k">await</span> page.goto(<span class="c-s">'/listings/new'</span>);
+  <span class="c-k">await</span> page.getByTestId(<span class="c-s">'model-select'</span>).selectOption(<span class="c-s">'Aurora GT'</span>);
+  <span class="c-k">await</span> page.getByTestId(<span class="c-s">'price-input'</span>).fill(<span class="c-s">'24500'</span>);
+  <span class="c-c">// checkpoint: Confirm before Publish listing</span>
+  <span class="c-k">await</span> page.getByRole(<span class="c-s">'button'</span>, { name: <span class="c-s">'Publish listing'</span> }).click();
+  <span class="c-k">await</span> expect(page.getByText(<span class="c-s">'Listing published'</span>)).toBeVisible();
+});</code></pre>
+
+  <h3 id="ie-playwright-import">Import from Playwright</h3>
+  <p><b>Import ▾ → Playwright test</b> reads <code>page.goto</code>, the locators (<code>getByTestId</code>, <code>getByRole</code>, <code>getByLabel</code>, <code>getByPlaceholder</code>, <code>getByText</code>, <code>getByTitle</code>, <code>locator</code>, <code>frameLocator</code>, <code>.first()</code>, <code>.nth()</code>), the actions, <code>expect(...)</code> checks, <code>waitForTimeout</code> and <code>waitForURL</code>.</p>
+  <div class="callout callout-warn"><svg class="ic" aria-hidden="true"><use href="#d-warn"/></svg><div><p>The file is read, never run. Lines it cannot turn into steps are listed in the summary. Each imported step has one selector, so it cannot self-heal until you pick the element again.</p></div></div>
+</section>
+
+<!-- ================= Reference ================= -->
+<section class="doc-sec" id="ref-steps" aria-labelledby="ref-steps-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-steps-h">Step types</h2>
+  <p>Saber has 26 step types. Every step also has an <code>id</code> and can have <code>label</code>, <code>breakpoint</code>, <code>timeoutMs</code>, <code>optional</code> (a failure does not stop the run) and <code>group</code>.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Type</th><th>Fields</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" class="ref-group">Page</td></tr>
+      <tr><td><code>navigate</code></td><td><code>url</code></td><td>Opens a page. Only sites the flow allows.</td></tr>
+      <tr><td colspan="3" class="ref-group">Actions</td></tr>
+      <tr><td><code>click</code> <code>dblclick</code> <code>hover</code> <code>scroll</code></td><td><code>target</code></td><td>Acts on an element.</td></tr>
+      <tr><td><code>check</code></td><td><code>target</code>, <code>checked</code></td><td>Ticks or unticks a checkbox.</td></tr>
+      <tr><td><code>fill</code> <code>type</code></td><td><code>target</code>, <code>value</code></td><td>Enters text. <code>fill</code> sets the value, <code>type</code> types key by key.</td></tr>
+      <tr><td><code>press</code></td><td><code>key</code>, <code>target</code>?</td><td>Presses a key.</td></tr>
+      <tr><td><code>selectOption</code></td><td><code>target</code>, <code>option</code></td><td>Picks an option, also in custom dropdowns.</td></tr>
+      <tr><td><code>setDate</code></td><td><code>target</code>, <code>value</code>, <code>format</code>?</td><td>Sets a date, also in date pickers.</td></tr>
+      <tr><td><code>upload</code></td><td><code>target</code>, <code>fileName</code></td><td>Chooses a file.</td></tr>
+      <tr><td colspan="3" class="ref-group">Waits</td></tr>
+      <tr><td><code>wait</code></td><td><code>ms</code></td><td>Fixed pause.</td></tr>
+      <tr><td><code>waitForPage</code></td><td><code>urlIncludes</code>?, <code>quietMs</code>?</td><td>Waits until the page stops changing, and the URL contains a text.</td></tr>
+      <tr><td><code>waitFor</code></td><td><code>target</code>, <code>state</code></td><td>Waits until an element is visible, hidden, attached or detached.</td></tr>
+      <tr><td><code>waitForNetwork</code></td><td><code>ops</code>?, <code>idleMs</code>?</td><td>Waits for GraphQL operations to finish.</td></tr>
+      <tr><td colspan="3" class="ref-group">Checks and data</td></tr>
+      <tr><td><code>assert</code></td><td><code>kind</code>, <code>target</code>?, <code>expected</code>?</td><td>Checks visible, hidden, text, value, url or count.</td></tr>
+      <tr><td><code>extract</code></td><td><code>variable</code>, <code>from</code>, <code>target</code>?, <code>pattern</code>?</td><td>Reads text, a value, the URL or an attribute into a variable.</td></tr>
+      <tr><td><code>setVar</code></td><td><code>variable</code>, <code>value</code></td><td>Sets a variable.</td></tr>
+      <tr><td><code>prompt</code></td><td><code>variable</code>, <code>message</code>, <code>sensitive</code>?</td><td>Asks you for a value during the run.</td></tr>
+      <tr><td><code>checkpoint</code></td><td><code>message</code>, <code>scope</code>?</td><td>Asks before the next action. Once per batch or for each row.</td></tr>
+      <tr><td colspan="3" class="ref-group">Control</td></tr>
+      <tr><td><code>if</code> <code>else</code> <code>end</code></td><td><code>condition</code></td><td>Runs steps only when an element exists, a variable equals a value, or the URL matches.</td></tr>
+      <tr><td><code>repeat</code></td><td><code>times</code></td><td>Runs the steps up to <code>end</code> again.</td></tr>
+      <tr><td><code>forEachRow</code></td><td><code>onError</code>?</td><td>Runs the steps once per dataset row. On error: stop, skip-row or retry-once.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-sec" id="ref-strategies" aria-labelledby="ref-strategies-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-strategies-h">Selector strategies</h2>
+  <p>Each strategy starts from a base score. Checks then take points off, for example for a value that is not unique or that depends on position. A random value is rejected.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Strategy</th><th>Chip</th><th class="num">Base score</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>testid</code></td><td>Test-id</td><td class="num"><span class="score s-hi">100</span></td><td><code>[data-testid="price-input"]</code></td></tr>
+      <tr><td><code>role</code></td><td>Role + name</td><td class="num"><span class="score s-hi">90</span></td><td><code>button "Publish listing"</code></td></tr>
+      <tr><td><code>label</code></td><td>Label</td><td class="num"><span class="score s-hi">85</span></td><td><code>Available from</code></td></tr>
+      <tr><td><code>placeholder</code></td><td>Placeholder</td><td class="num"><span class="score s-mid">80</span></td><td><code>e.g. Midnight blue</code></td></tr>
+      <tr><td><code>aria</code></td><td>Aria</td><td class="num"><span class="score s-mid">80</span></td><td><code>aria-label="Close"</code></td></tr>
+      <tr><td><code>name</code></td><td>Name</td><td class="num"><span class="score s-mid">75</span></td><td><code>name="price"</code></td></tr>
+      <tr><td><code>id</code></td><td>Id</td><td class="num"><span class="score s-mid">70</span></td><td><code>#listing-form</code></td></tr>
+      <tr><td><code>text</code></td><td>Text</td><td class="num"><span class="score s-mid">65</span></td><td><code>Listing published</code></td></tr>
+      <tr><td><code>css</code></td><td>CSS</td><td class="num"><span class="score s-lo">30</span></td><td><code>form &gt; div:nth-of-type(3) &gt; button</code></td></tr>
+      <tr><td><code>xpath</code></td><td>XPath</td><td class="num"><span class="score s-lo">10</span></td><td><code>//form/div[3]/button</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-sec" id="ref-dates" aria-labelledby="ref-dates-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-dates-h">Date expressions</h2>
+  <p>Use these anywhere a variable can go. Add a format after <code>|</code>. The default format is <code>D MMM YYYY</code> and the time zone is Asia/Jakarta.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Expression</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>{{today}}</code></td><td>Today</td></tr>
+      <tr><td><code>{{today+7d}}</code></td><td>7 days from today</td></tr>
+      <tr><td><code>{{today-1m}}</code></td><td>1 month before today</td></tr>
+      <tr><td><code>{{startOfMonth}}</code></td><td>The first day of this month</td></tr>
+      <tr><td><code>{{endOfMonth+1m}}</code></td><td>The last day of next month</td></tr>
+      <tr><td><code>{{today|YYYY-MM-DD}}</code></td><td>Today, for example 2026-12-09</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-sec" id="ref-flow" aria-labelledby="ref-flow-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-flow-h">Flow file format</h2>
+  <p>An exported flow is one JSON object. Import checks every field and lists each problem with its path. Sensitive values are never in the file.</p>
+  <pre class="code" data-lang="json"><code>{
+  <span class="c-k">"$schema"</span>: <span class="c-s">"smart-recorder/flow/v1"</span>,
+  <span class="c-k">"id"</span>: <span class="c-s">"flow-cars01"</span>,
+  <span class="c-k">"name"</span>: <span class="c-s">"Publish listing"</span>,
+  <span class="c-k">"version"</span>: <span class="c-n">3</span>,
+  <span class="c-k">"meta"</span>: { <span class="c-k">"allowedOrigins"</span>: [<span class="c-s">"https://sandbox.example"</span>] },
+  <span class="c-k">"variables"</span>: {
+    <span class="c-k">"model"</span>: { <span class="c-k">"type"</span>: <span class="c-s">"string"</span>, <span class="c-k">"default"</span>: <span class="c-s">"Aurora GT"</span> },
+    <span class="c-k">"price"</span>: { <span class="c-k">"type"</span>: <span class="c-s">"number"</span>, <span class="c-k">"required"</span>: <span class="c-n">true</span> },
+    <span class="c-k">"password"</span>: { <span class="c-k">"type"</span>: <span class="c-s">"string"</span>, <span class="c-k">"sensitive"</span>: <span class="c-n">true</span> }
+  },
+  <span class="c-k">"groups"</span>: [{ <span class="c-k">"id"</span>: <span class="c-s">"g-form"</span>, <span class="c-k">"name"</span>: <span class="c-s">"Fill form"</span> }],
+  <span class="c-k">"steps"</span>: [
+    { <span class="c-k">"id"</span>: <span class="c-s">"s1"</span>, <span class="c-k">"type"</span>: <span class="c-s">"navigate"</span>, <span class="c-k">"url"</span>: <span class="c-s">"{{origin}}/listings/new"</span> },
+    {
+      <span class="c-k">"id"</span>: <span class="c-s">"s2"</span>, <span class="c-k">"type"</span>: <span class="c-s">"fill"</span>, <span class="c-k">"group"</span>: <span class="c-s">"g-form"</span>, <span class="c-k">"value"</span>: <span class="c-s">"{{price}}"</span>,
+      <span class="c-k">"target"</span>: {
+        <span class="c-k">"active"</span>: <span class="c-n">0</span>,
+        <span class="c-k">"candidates"</span>: [
+          { <span class="c-k">"strategy"</span>: <span class="c-s">"testid"</span>, <span class="c-k">"value"</span>: <span class="c-s">"price-input"</span>, <span class="c-k">"baseScore"</span>: <span class="c-n">100</span>, <span class="c-k">"score"</span>: <span class="c-n">100</span>, <span class="c-k">"matchCount"</span>: <span class="c-n">1</span>, <span class="c-k">"verdicts"</span>: [] },
+          { <span class="c-k">"strategy"</span>: <span class="c-s">"label"</span>, <span class="c-k">"value"</span>: <span class="c-s">"Price"</span>, <span class="c-k">"baseScore"</span>: <span class="c-n">85</span>, <span class="c-k">"score"</span>: <span class="c-n">85</span>, <span class="c-k">"matchCount"</span>: <span class="c-n">1</span>, <span class="c-k">"verdicts"</span>: [] }
+        ],
+        <span class="c-k">"rejected"</span>: []
+      }
+    }
+  ]
+}</code></pre>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Field</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>$schema</code></td><td>Always <code>smart-recorder/flow/v1</code>. A file without it, but with <code>steps</code>, is read as v1.</td></tr>
+      <tr><td><code>meta.allowedOrigins</code></td><td>Sites the flow may run on. A port wildcard is allowed, for example <code>http://localhost:*</code>.</td></tr>
+      <tr><td><code>variables</code></td><td>Flow variables. <code>type</code> is string, number, date, bool or list.</td></tr>
+      <tr><td><code>groups</code></td><td>Optional. A subgroup has a <code>parent</code>. A stacked group has a <code>source</code>.</td></tr>
+      <tr><td><code>target.active</code></td><td>Index of the selector a run uses, in <code>candidates</code>.</td></tr>
+      <tr><td><code>target.rejected</code></td><td>Selectors that were rejected, each with the reasons in <code>verdicts</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-sec" id="ref-shortcuts" aria-labelledby="ref-shortcuts-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-shortcuts-h">Keyboard shortcuts</h2>
+  <p>On Windows and Linux, use <kbd>Ctrl</kbd> for <kbd>⌘</kbd>.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Keys</th><th>Where</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>⌘</kbd><kbd>⇧</kbd><kbd>F</kbd></td><td>Panel, canvas</td><td>Opens the canvas, or goes back to the panel</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Canvas</td><td>Search steps</td></tr>
+      <tr><td><kbd>Enter</kbd> / <kbd>⇧</kbd><kbd>Enter</kbd></td><td>Canvas search</td><td>Next / previous match</td></tr>
+      <tr><td><kbd>⇧</kbd> + drag</td><td>Canvas</td><td>Box-select steps</td></tr>
+      <tr><td><kbd>⌘</kbd><kbd>G</kbd></td><td>Canvas</td><td>Group the selected steps</td></tr>
+      <tr><td><kbd>Alt</kbd><kbd>←</kbd> / <kbd>Alt</kbd><kbd>→</kbd></td><td>Canvas</td><td>Move the selected steps</td></tr>
+      <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Canvas</td><td>Delete the selected steps</td></tr>
+      <tr><td><kbd>⌘</kbd><kbd>Z</kbd> / <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd></td><td>Canvas</td><td>Undo / redo</td></tr>
+      <tr><td>Arrow keys</td><td>Canvas</td><td>Move the view</td></tr>
+      <tr><td><kbd>⌘</kbd> + scroll</td><td>Canvas</td><td>Zoom</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Canvas</td><td>Clears the selection, then goes back to the panel</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-sec" id="ref-defaults" aria-labelledby="ref-defaults-h">
+  <p class="crumb">Reference</p>
+  <h2 id="ref-defaults-h">Default timings and limits</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Setting</th><th class="num">Default</th><th>Change in</th></tr></thead>
+    <tbody>
+      <tr><td>Step timeout</td><td class="num">10 s</td><td><code>timeoutMs</code> on the step</td></tr>
+      <tr><td>Self-heal head start for the active selector</td><td class="num">1.5 s</td><td>Settings → Self-heal</td></tr>
+      <tr><td>Extra time for backups</td><td class="num">3 s</td><td>Settings → Self-heal</td></tr>
+      <tr><td>Page is quiet after</td><td class="num">0.5 s</td><td><code>quietMs</code> on waitForPage</td></tr>
+      <tr><td>Automatic wait for page, at most</td><td class="num">8 s</td><td>—</td></tr>
+      <tr><td>Wait for URL text, at most</td><td class="num">15 s</td><td>—</td></tr>
+      <tr><td>+ Wait (ms) before</td><td class="num">1000 ms</td><td>The step's value</td></tr>
+      <tr><td>Run log retention</td><td class="num">7 days, 50 runs</td><td>Settings</td></tr>
+      <tr><td>Screenshots</td><td class="num">2 per second</td><td>Chrome limit</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= Security ================= -->
+<section class="doc-sec" id="safety" aria-labelledby="safety-h">
+  <p class="crumb">Security</p>
+  <h2 id="safety-h">Safety and privacy</h2>
+  <ul>
+    <li>A flow runs only on the sites it lists. A navigate step to any other site fails.</li>
+    <li>Hosts on the <b>production denylist</b> (Settings) are always blocked. An administrator can also lock entries through Chrome policy (<code>prodDenylist</code>).</li>
+    <li>Passwords and personal data become 🔒 variables. Kept values are encrypted on this computer and are never exported, logged or shown.</li>
+    <li>Run logs stay in this browser. Datasets and captures stay in memory.</li>
+    <li>Imports are checked before anything is saved. A Playwright file is read, never run.</li>
+  </ul>
+  <div class="callout callout-warn"><svg class="ic" aria-hidden="true"><use href="#d-warn"/></svg><div><p>Run flows that create or change data on a test site, not on production.</p></div></div>
+</section>
+
+<section class="doc-sec" id="troubleshooting" aria-labelledby="troubleshooting-h">
+  <p class="crumb">Security</p>
+  <h2 id="troubleshooting-h">Troubleshooting</h2>
+  <details class="faq"><summary>The panel says Saber is not allowed on this site</summary><p>Press <b>Allow on this site</b> or <b>Allow on all sites</b>, then confirm in Chrome. A host on the production denylist stays blocked.</p></details>
+  <details class="faq"><summary>A step fails because the page is slow</summary><p>Press <b>+ Wait for page before</b> on the failed card, then <b>Retry</b>. For a whole flow, check the step's <code>timeoutMs</code>.</p></details>
+  <details class="faq"><summary>A step says "Self-healed" on every run</summary><p>The active selector no longer finds the element. Open the step and press <b>Promote to primary</b>, or <b>⌖ Pick element again</b>.</p></details>
+  <details class="faq"><summary>The run asks again for a value I kept</summary><p>The browser's data for the extension was cleared, so kept values cannot be read. Enter the value and keep it again.</p></details>
+  <details class="faq"><summary>I cannot find an exported file</summary><p>Every export goes to Chrome's Downloads folder. After an export, a notice shows the full path with <b>Show in folder</b>.</p></details>
+</section>
+
+</article>
+<footer class="dfoot">
+  <span>Saber · Free Chrome extension · Chrome 116 or later</span>
+  <a href="index.html">Product page</a>
+</footer>
+</main>
+
+<aside class="dtoc" aria-label="On this page" hidden>
+  <p class="dtoc-h">On this page</p>
+  <ul id="dtoc-list"></ul>
+</aside>
+
+</div>
+</body>
+</html>
