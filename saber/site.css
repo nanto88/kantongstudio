@@ -897,3 +897,11 @@ img { display: block; }
 .pp-export small { color: var(--fg-3); font-weight: 500; font-size: .7rem; }
 .pp-export:not(:disabled):hover { border-color: var(--accent); background: #DCE4FF; }
 .pp-export:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Final section: "Saber: smart browser recorder", the five letters of SABER marked in order */
+.acro { margin: -4px 0 2px; }
+.acro-line { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .1em .38em; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font: 500 1.05rem/1.3 var(--font-mono); letter-spacing: .01em; color: var(--fg-3); }
+.acro-name { font-family: var(--font-sans); font-weight: 650; color: var(--fg); letter-spacing: -.01em; }
+.acro-w b { position: relative; color: var(--accent); font-weight: 800; text-transform: uppercase; }
+.acro-w b::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -3px; height: 2px; border-radius: 2px; background: var(--accent); }
+@media (max-width: 420px) { .acro-line { font-size: .92rem; padding: 7px 12px; } }

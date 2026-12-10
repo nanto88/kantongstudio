@@ -6,7 +6,7 @@
 const LINKS = {
   get: null,     // e.g. the Chrome Web Store listing URL
   docs: null,    // null keeps docs.html (shipped with this site); set a URL to send readers elsewhere
-  contact: null, // e.g. a mailto: address or a contact form URL
+  contact: 'mailto:cs-saber@kantongstudio.com', // "Talk to the team"; also set in index.html so it works without JS
 };
 
 (() => {
