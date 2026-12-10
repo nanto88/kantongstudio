@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Classification: PUBLIC once reviewed; DRAFT until the owner approves. Privacy policy for the Saber Chrome extension (Chrome Web Store "Privacy practices" link). Facts checked against smart_recorder: manifest.json (permissions), src/ (no remote requests, chrome.storage.local/session/managed, IndexedDB key for kept values), docs/user-guide.md. Update this page in the same change as any new permission, storage or network use. Static, no script (CSP in _headers). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saber privacy policy</title>
+<meta name="description" content="How the Saber Chrome extension handles your data: everything stays in your browser. No account, no analytics, nothing sent to us or anyone else.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-128.png">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="nav is-scrolled">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="Saber home"><img src="img/icon-128.png" alt="" width="30" height="30">Saber</a>
+    <nav class="nav-center" aria-label="Site">
+      <a href="index.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-primary btn-sm" href="index.html#get">Get Saber</a>
+    </div>
+  </div>
+</header>
+
+<main class="legal" id="content">
+<article class="prose">
+  <p class="crumb">Legal</p>
+  <h1>Saber privacy policy</h1>
+  <p class="legal-meta">Effective 10 December 2026. Saber is a free Chrome extension run by Kantong Studio ("we"). Contact: <a href="mailto:cs-saber@kantongstudio.com">cs-saber@kantongstudio.com</a>.</p>
+
+  <div class="callout callout-tip legal-summary">
+    <div>
+      <p><b>In short:</b> Saber works only inside your browser. It has no account, no server, no analytics and no ads. We do not collect, receive, sell or share your data. What Saber stores stays in your Chrome profile until you delete it.</p>
+    </div>
+  </div>
+
+  <h2 id="what-saber-does">What Saber does</h2>
+  <p>Saber records what you do on a web page (clicks, typing, choices) and saves it as a <b>flow</b>: a list of steps that you can replay, edit and export. To do this, it reads the pages you choose to record or replay on. It does this only on sites you allow, and only while you record, replay or pick an element.</p>
+
+  <h2 id="data-on-device">Data Saber keeps on your device</h2>
+  <p>All of the data below is stored by Chrome in your browser profile on this computer. None of it is sent to us or to anyone else.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Data</th><th>What it contains</th><th>How long</th></tr></thead>
+    <tbody>
+      <tr><td>Flows</td><td>Steps, the selectors that find each element (for example a button's name or a field's label), the page path of each step, values you typed that are not sensitive, and variable names.</td><td>Until you delete the flow</td></tr>
+      <tr><td>Kept sensitive values</td><td>Only if you press <b>Keep</b> after recording: a password or personal value you typed, encrypted with a key that is created in and held by your browser profile.</td><td>Until you press <b>Forget</b>, delete the variable or flow, or remove Saber</td></tr>
+      <tr><td>Run logs</td><td>For each run: start time, duration, each step's result and timing, the page it ran on, and errors. Sensitive values are never logged, and personal data found in page addresses and errors is masked.</td><td>7 days by default, at most 50 runs</td></tr>
+      <tr><td>Settings</td><td>Your choices, such as allowed sites, the production denylist, self-heal timings and the download folder.</td><td>Until you change them or remove Saber</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="sensitive">Passwords and personal data</h3>
+  <ul>
+    <li>What you type into a password field never goes into a step. Saber replaces it with a 🔒 variable, such as <code>{{password}}</code>.</li>
+    <li>Saber also looks for values that look like personal data (for example national ID numbers, tax IDs, card numbers, e-mail addresses and phone numbers) and replaces them in the same way.</li>
+    <li>When you stop recording, Saber asks whether to keep these values. If you choose <b>Don't keep</b>, they are dropped, and the next run asks for them again.</li>
+    <li>Kept values are never part of a flow, an export, a run log or a screenshot, and Saber never shows them again.</li>
+  </ul>
+  <div class="callout callout-warn"><div><p>Detection works by pattern. Personal data without a clear pattern, such as a person's name or address, may not be detected and can be saved in a step or a selector. Check your recorded steps before you share a flow.</p></div></div>
+
+  <h3 id="memory-only">Data that stays in memory only</h3>
+  <ul>
+    <li><b>Values you enter for a run</b> are used until the side panel closes, then they are gone.</li>
+    <li><b>Datasets</b> (CSV or JSON files you load for batch runs) are never saved.</li>
+    <li><b>Screenshots and video</b> of steps are off by default. When you turn them on, they stay in memory until you download them. Password fields and fields typed from 🔒 variables are blurred before each capture. Other data on the page is not blurred.</li>
+  </ul>
+
+  <h3 id="page-network">Page network activity</h3>
+  <p>To wait for a page to finish loading data, Saber notes when the page's GraphQL requests start and end. It reads only the operation name, whether the request changes data, and the address it goes to. It never reads request values or responses, and it does not send this information anywhere.</p>
+
+  <h2 id="not-collected">What we do not do</h2>
+  <ul>
+    <li>We do not collect or receive any data from Saber. Saber has no server of its own and makes no requests to us or to third parties.</li>
+    <li>No analytics, crash reports, advertising or tracking.</li>
+    <li>No account and no sign-in.</li>
+    <li>No sync. Chrome sync does not copy Saber's data to other devices.</li>
+    <li>No remote code. Everything Saber runs is included in the extension package.</li>
+    <li>We do not sell or transfer user data, do not use it for purposes unrelated to Saber's single purpose (recording and replaying browser flows), and do not use it to determine creditworthiness or for lending.</li>
+  </ul>
+  <p>Saber's use of data follows the Chrome Web Store User Data Policy, including its Limited Use requirements.</p>
+
+  <h2 id="permissions">Permissions and why Saber needs them</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Permission</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>sidePanel</code></td><td>Shows Saber's panel next to the page.</td></tr>
+      <tr><td><code>storage</code></td><td>Saves flows, run logs and settings in your browser profile.</td></tr>
+      <tr><td><code>tabs</code>, <code>webNavigation</code></td><td>Knows which tab a flow runs in and when its page changes, so steps wait for the right page.</td></tr>
+      <tr><td><code>scripting</code></td><td>Adds Saber's recorder and runner to pages on sites you allow.</td></tr>
+      <tr><td><code>downloads</code></td><td>Saves the files you export (flows, Playwright tests, logs, results, images) to your Downloads folder. Saber does not read other downloads.</td></tr>
+      <tr><td>Access to <code>localhost</code></td><td>Lets Saber work on local development sites from the start.</td></tr>
+      <tr><td>Access to other sites (optional)</td><td>Asked only when you press <b>Allow on this site</b> or <b>Allow on all sites</b>, with Chrome's own prompt. Not granted when you install Saber.</td></tr>
+      <tr><td>Access to all pages (optional)</td><td>Asked only when you turn on step screenshots or video, because Chrome needs it to capture a tab.</td></tr>
+    </tbody>
+  </table></div>
+  <p>You can remove site access at any time in Saber's settings or at <code>chrome://extensions</code>.</p>
+
+  <h2 id="exports">Files you export</h2>
+  <p>Exports are saved only when you ask, to Chrome's Downloads folder. Sensitive values are always removed from flow files. Other content of a flow, a log or a screenshot can still contain data from the pages you recorded, so share these files with the same care as a screenshot of the app.</p>
+  <p>When you import a flow or a Playwright test, Saber reads and checks the file on your computer. It never runs code from the file.</p>
+
+  <h2 id="your-control">Your control over your data</h2>
+  <ul>
+    <li><b>See it:</b> every flow, variable and run log is shown in the side panel.</li>
+    <li><b>Delete parts:</b> delete a flow, a run log or all logs, or press <b>Forget</b> on a kept value.</li>
+    <li><b>Delete everything:</b> remove Saber from Chrome. Chrome deletes all of Saber's stored data with it.</li>
+    <li><b>Limit access:</b> remove site access in Saber's settings or at <code>chrome://extensions</code>.</li>
+  </ul>
+  <p>Because we never receive your data, we cannot see, export or delete it for you. It is only on your computer.</p>
+
+  <h2 id="organizations">If your organization manages Chrome</h2>
+  <p>An administrator can set a production denylist for Saber through Chrome policy. Saber only reads that list. It does not send anything to the administrator.</p>
+
+  <h2 id="website">This website</h2>
+  <p>The Saber website (product page, docs and this policy) sets no cookies, has no analytics and loads nothing from third parties. The playground on the product page runs only in your browser and sends nothing. Like any website, our host (Cloudflare Pages) receives standard request data, such as your IP address and browser type, to deliver the pages.</p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>If Saber starts to handle data in a new way, we update this page and the date at the top before the new version of the extension is published.</p>
+
+  <h2 id="contact">Contact</h2>
+  <p>Questions about this policy: <a href="mailto:cs-saber@kantongstudio.com">cs-saber@kantongstudio.com</a>.</p>
+</article>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span class="brand brand-sm"><img src="img/icon-128.png" alt="" width="22" height="22">Saber</span>
+    <span class="foot-note">Free Chrome extension · Chrome 116 or later</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Product</a>
+      <a href="docs.html">Documentation</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

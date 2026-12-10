@@ -184,3 +184,11 @@ h2:hover .h-anchor, h3:hover .h-anchor, .h-anchor:focus-visible { opacity: 1; }
 
 /* [hidden] must win over display rules above (search and contents need JS) */
 .dsearch[hidden], .dtoc[hidden], .dnav-menu[hidden] { display: none !important; }
+
+/* ---------- Legal pages (privacy.html) ---------- */
+.legal { max-width: 808px; margin: 0 auto; padding: 48px 24px 32px; }
+.legal .prose h2 { margin-top: 44px; }
+.legal-meta { color: var(--fg-3); font-size: .92rem; }
+.legal-summary { font-size: 1rem; }
+.nav-center a[aria-current="page"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+@media (max-width: 760px) { .legal { padding: 32px 18px 24px; } }

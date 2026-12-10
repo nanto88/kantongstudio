@@ -15,7 +15,7 @@
     rec: $('pg-rec'), stop: $('pg-stop'), run: $('pg-run'), clear: $('pg-clear'), ship: $('pg-ship'),
     cont: $('pg-continue'), halt: $('pg-halt'), check: $('pg-check'),
     status: $('pg-status'), mode: $('pg-mode'), list: $('pg-steps'), insp: $('pg-insp'),
-    meta: $('pg-meta'), release: $('pg-release-tag'),
+    meta: $('pg-meta'), release: $('pg-release-tag'), chrono: $('pg-chrono'),
   };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MAX_STEPS = 20;
@@ -29,6 +29,9 @@
   let pendingField = null;
   let checkpointAnswer = null;
   const secrets = new Map(); // step id -> typed value that looked like personal data (memory only)
+  let frames = []; // one drawn frame per step of the last replay (memory only), for the chronophotograph
+  let runInfo = null;
+  let maskedNodes = new WeakSet(); // fields typed from a 🔒 variable: blurred in frames, like the extension
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 120) : ms));
   const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -327,11 +330,13 @@
     ui.run.disabled = m !== 'idle' || !steps.some((s) => s.target);
     ui.clear.disabled = m !== 'idle' || !steps.length;
     ui.ship.disabled = m !== 'idle';
+    ui.chrono.disabled = m !== 'idle' || !frames.length;
   }
 
   /* ---------- Controls ---------- */
   function startRecording() {
     steps = [];
+    frames = [];
     selected = null;
     secrets.clear();
     resetForm();
@@ -370,7 +375,10 @@
   function act(s, node) {
     if (s.type === 'check') node.checked = Boolean(s.value);
     else if (s.type === 'click') { node.click(); return; }
-    else node.value = s.locked ? (secrets.get(s.id) || '') : s.value;
+    else {
+      node.value = s.locked ? (secrets.get(s.id) || '') : s.value;
+      if (s.locked) maskedNodes.add(node);
+    }
     node.dispatchEvent(new Event('input', { bubbles: true }));
     node.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -388,6 +396,9 @@
     pill('run', 'Replaying');
     resetForm();
     steps.forEach((s) => { s.status = null; s.healedBy = null; });
+    frames = [];
+    maskedNodes = new WeakSet();
+    runInfo = { release, started: new Date(), t0: performance.now() };
     renderSteps();
     renderInspector();
     let healed = 0;
@@ -399,14 +410,16 @@
       if (s.type === 'checkpoint') {
         say(`Step ${i + 1}: checkpoint. Saber asks before the click that creates data.`);
         const ok = await askCheckpoint();
-        if (!ok) { abort = true; s.status = null; break; }
+        if (!ok) { abort = true; s.status = null; frames.push(capture(s, i, null, 'stop')); break; }
         s.status = 'ok';
+        frames.push(capture(s, i, null, 'cp'));
         continue;
       }
       say(`Step ${i + 1} · ${s.type}…`);
       const found = await findTarget(s, i + 1);
       if (!found) {
         s.status = 'fail';
+        frames.push(capture(s, i, null, 'fail'));
         selected = s;
         setMode('idle');
         pill('fail', 'Failed');
@@ -421,6 +434,7 @@
       if (found.healed) { healed += 1; s.status = 'healed'; s.healedBy = found.idx; } else s.status = 'ok';
       renderSteps();
       await sleep(260);
+      frames.push(capture(s, i, found.node, found.healed ? 'heal' : 'ok', found.healed ? s.target.cands[found.idx].name : null));
       found.node.classList.remove('pg-target', 'pg-target-heal');
     }
     ui.check.hidden = true;
@@ -455,6 +469,205 @@
     renderInspector();
   }
 
+  /* ---------- Chronophotograph: every step of the last replay in one PNG ----------
+     Like the extension's export (title band with totals, frames in step order, a caption bar per frame,
+     failed steps framed in red, 🔒 values blurred). The extension saves real screenshots; here each frame
+     is drawn from the sample form's state at that step. Built in memory and downloaded; nothing is sent. */
+  function snapshot(target) {
+    const fr = form.getBoundingClientRect();
+    const box = (n) => { const r = n.getBoundingClientRect(); return { x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height }; };
+    const look = (n) => { const cs = getComputedStyle(n); return { font: `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, color: cs.color, bg: cs.backgroundColor, pl: parseFloat(cs.paddingLeft) || 0 }; };
+    const ops = [];
+    form.querySelectorAll('.pg-crumb, h3, label, select, input, button, .pg-result').forEach((n) => {
+      if (!n.getClientRects().length) return; // hidden
+      const b = box(n);
+      if (n.matches('.pg-result')) {
+        const t = n.querySelector('span');
+        ops.push({ k: 'result', ...b, ...look(n), text: t.textContent, tb: box(t), tl: look(t) });
+      } else if (n.tagName === 'BUTTON') ops.push({ k: 'button', ...b, ...look(n), text: n.textContent.trim() });
+      else if (n.type === 'checkbox') ops.push({ k: 'check', ...b, checked: n.checked });
+      else if (n.tagName === 'SELECT' || n.tagName === 'INPUT') {
+        let text = n.value;
+        let empty = !text;
+        if (n.tagName === 'SELECT') { text = n.value ? n.options[n.selectedIndex].text : n.options[0].text; }
+        else if (n.type === 'date' && text) text = new Date(`${text}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        else if (empty) text = n.placeholder || '';
+        ops.push({ k: 'field', ...b, ...look(n), text, empty, select: n.tagName === 'SELECT', masked: maskedNodes.has(n) && !empty });
+      } else ops.push({ k: 'text', ...b, ...look(n), text: n.textContent.trim() });
+    });
+    return { w: fr.width, h: fr.height, ops, target: target ? box(target) : null };
+  }
+
+  function capture(s, i, node, kind, healedWith) {
+    return { n: i + 1, type: s.type, desc: describe(s), kind, healedWith, t: performance.now() - runInfo.t0, snap: snapshot(node) };
+  }
+
+  const KIND = {
+    ok: { label: 'passed', color: '#1E7A45', border: '#CDD2DB', lw: 1 },
+    heal: { label: 'self-healed', color: '#8A5A00', border: '#E0A21B', lw: 2.5 },
+    fail: { label: 'FAILED', color: '#C62A2A', border: '#C62A2A', lw: 4 },
+    cp: { label: 'continued', color: '#3355D6', border: '#C5D1FA', lw: 1.5 },
+    stop: { label: 'stopped', color: '#5F677A', border: '#8C95A8', lw: 2 },
+  };
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fit(ctx, text, max) {
+    if (ctx.measureText(text).width <= max) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+    return `${t}…`;
+  }
+
+  function drawSnap(ctx, snap, f) {
+    ctx.textBaseline = 'middle';
+    snap.ops.forEach((o) => {
+      if (o.k === 'text') {
+        ctx.font = o.font; ctx.fillStyle = o.color;
+        ctx.fillText(fit(ctx, o.text, Math.max(o.w, 40) + 40), o.x, o.y + o.h / 2);
+      } else if (o.k === 'field') {
+        rr(ctx, o.x, o.y, o.w, o.h, 8);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#CDD2DB'; ctx.lineWidth = 1; ctx.stroke();
+        if (o.masked) {
+          rr(ctx, o.x + 8, o.y + 8, o.w - 16, o.h - 16, 5);
+          ctx.fillStyle = '#E2E5EB'; ctx.fill();
+          ctx.font = `600 12px ${getComputedStyle(form).fontFamily}`; ctx.fillStyle = '#5F677A';
+          ctx.fillText('🔒 blurred', o.x + 16, o.y + o.h / 2);
+        } else {
+          ctx.font = o.font; ctx.fillStyle = o.empty ? '#8C95A8' : o.color;
+          ctx.fillText(fit(ctx, o.text, o.w - o.pl - (o.select ? 28 : 8)), o.x + o.pl, o.y + o.h / 2);
+        }
+        if (o.select) {
+          const cx = o.x + o.w - 16; const cy = o.y + o.h / 2;
+          ctx.beginPath(); ctx.moveTo(cx - 4, cy - 2); ctx.lineTo(cx, cy + 2); ctx.lineTo(cx + 4, cy - 2);
+          ctx.strokeStyle = '#4A5263'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      } else if (o.k === 'check') {
+        rr(ctx, o.x, o.y, o.w, o.h, 4);
+        if (o.checked) {
+          ctx.fillStyle = '#3355D6'; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(o.x + o.w * 0.25, o.y + o.h * 0.52); ctx.lineTo(o.x + o.w * 0.43, o.y + o.h * 0.7); ctx.lineTo(o.x + o.w * 0.76, o.y + o.h * 0.32);
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+        } else { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#8C95A8'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      } else if (o.k === 'button') {
+        rr(ctx, o.x, o.y, o.w, o.h, 9);
+        ctx.fillStyle = o.bg; ctx.fill();
+        ctx.font = o.font; ctx.fillStyle = o.color; ctx.textAlign = 'center';
+        ctx.fillText(o.text, o.x + o.w / 2, o.y + o.h / 2);
+        ctx.textAlign = 'left';
+      } else if (o.k === 'result') {
+        rr(ctx, o.x, o.y, o.w, o.h, 9);
+        ctx.fillStyle = o.bg; ctx.fill();
+        ctx.font = o.tl.font; ctx.fillStyle = o.tl.color;
+        ctx.fillText(fit(ctx, `✓  ${o.text}`, o.w - 24), o.tb.x - 18, o.tb.y + o.tb.h / 2);
+      }
+    });
+    if (snap.target) {
+      const t = snap.target; const k = KIND[f.kind];
+      rr(ctx, t.x - 4, t.y - 4, t.w + 8, t.h + 8, 10);
+      ctx.strokeStyle = k.color; ctx.lineWidth = 3; ctx.stroke();
+      const tag = `Step ${f.n}${f.healedWith ? ` · ${f.healedWith}` : ''}`;
+      ctx.font = `700 11px ${getComputedStyle(form).fontFamily}`;
+      const tw = ctx.measureText(tag).width + 12;
+      const ty = Math.max(0, t.y - 24);
+      const tx = Math.max(0, t.x + t.w + 4 - tw); // right edge: labels sit on the left, so the tag never covers one
+      rr(ctx, tx, ty, tw, 18, 5); ctx.fillStyle = k.color; ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText(tag, tx + 6, ty + 9);
+    }
+  }
+
+  function buildChrono() {
+    const family = getComputedStyle(form).fontFamily;
+    const FW = 520; const CAP = 36; const GAP = 18; const PAD = 28; const TITLE = 92; const FOOT = 34;
+    const scales = frames.map((f) => FW / f.snap.w);
+    const cellH = CAP + Math.max(...frames.map((f, i) => f.snap.h * scales[i]));
+    const n = frames.length;
+    const cols = Math.min(n, Math.max(1, Math.ceil(Math.sqrt((n * cellH) / FW))));
+    const rows = Math.ceil(n / cols);
+    const W = PAD * 2 + cols * FW + (cols - 1) * GAP;
+    const H = TITLE + PAD + rows * cellH + (rows - 1) * GAP + FOOT;
+    const dpr = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#F4F5F7'; ctx.fillRect(0, 0, W, H);
+
+    // Title band: flow name, start time, totals
+    ctx.fillStyle = '#0E1117'; ctx.fillRect(0, 0, W, TITLE);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `700 22px ${family}`;
+    ctx.fillText('Playground flow · chronophotograph', PAD, 34);
+    const started = runInfo.started.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    ctx.fillStyle = '#9AA3B5'; ctx.font = `500 13px ${family}`;
+    ctx.fillText(`Started ${started} · release ${runInfo.release} · sandbox.example/listings/new · ${n} frame${n === 1 ? '' : 's'}`, PAD, 64);
+    const count = (k) => frames.filter((f) => f.kind === k).length;
+    const totals = [[`${count('ok') + count('cp')} passed`, '#6FCF97'], [`${count('heal')} self-healed`, '#F2C14E'], [`${count('fail')} failed`, '#F09A9A']];
+    if (count('stop')) totals.push(['stopped', '#C8CEDA']);
+    ctx.font = `700 14px ${family}`; ctx.textAlign = 'right';
+    let rx = W - PAD;
+    totals.reverse().forEach(([t, c]) => { ctx.fillStyle = c; ctx.fillText(t, rx, 34); rx -= ctx.measureText(t).width + 18; });
+    ctx.textAlign = 'left';
+
+    frames.forEach((f, i) => {
+      const k = KIND[f.kind];
+      const x = PAD + (i % cols) * (FW + GAP);
+      const y = TITLE + PAD + Math.floor(i / cols) * (cellH + GAP);
+      rr(ctx, x, y, FW, cellH, 12);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = f.kind === 'fail' ? '#FDE8E8' : f.kind === 'heal' ? '#FFF3D6' : '#F8F9FB';
+      ctx.fillRect(x, y, FW, CAP);
+      ctx.fillStyle = '#E2E5EB'; ctx.fillRect(x, y + CAP - 1, FW, 1);
+      const right = `${k.label} · +${(f.t / 1000).toFixed(1)} s`;
+      ctx.font = `700 12px ${family}`;
+      const rw = ctx.measureText(right).width;
+      ctx.textAlign = 'right'; ctx.fillStyle = k.color; ctx.fillText(right, x + FW - 12, y + CAP / 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1B1F27'; ctx.font = `600 12.5px ${family}`;
+      ctx.fillText(fit(ctx, `Step ${f.n} · ${f.type} · ${f.desc}`, FW - rw - 36), x + 12, y + CAP / 2);
+      ctx.translate(x, y + CAP);
+      ctx.scale(scales[i], scales[i]);
+      drawSnap(ctx, f.snap, f);
+      ctx.restore();
+      rr(ctx, x, y, FW, cellH, 12);
+      ctx.strokeStyle = k.border; ctx.lineWidth = k.lw; ctx.stroke();
+    });
+
+    ctx.fillStyle = '#5F677A'; ctx.font = `500 12px ${family}`;
+    ctx.fillText('Saber playground · frames drawn from the sample form at each step. The extension saves real screenshots of your pages.', PAD, H - FOOT / 2 - 4);
+    return canvas;
+  }
+
+  function exportChrono() {
+    if (!frames.length || mode !== 'idle') return;
+    const canvas = buildChrono();
+    const d = runInfo.started;
+    const pad = (v) => String(v).padStart(2, '0');
+    const name = `saber-playground-chronophotograph-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+    canvas.toBlob((blob) => {
+      if (!blob) { say('Could not make the image in this browser.', 'fail'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      say(`Downloaded ${name}: ${frames.length} frame${frames.length === 1 ? '' : 's'} in step order, made in this browser.`);
+    }, 'image/png');
+  }
+
+  ui.chrono.addEventListener('click', exportChrono);
   ui.rec.addEventListener('click', startRecording);
   ui.stop.addEventListener('click', () => {
     if (mode === 'rec') stopRecording();
@@ -464,6 +677,7 @@
   ui.ship.addEventListener('click', shipRelease);
   ui.clear.addEventListener('click', () => {
     steps = [];
+    frames = [];
     selected = null;
     secrets.clear();
     resetForm();
