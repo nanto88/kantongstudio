@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 <script src="playground.js" defer></script>
+<script src="video.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Saber">
 <meta property="og:title" content="Saber: Record once. Replay reliably.">
@@ -190,6 +191,24 @@
       </div>
     </div>
   </figure>
+</section>
+
+<!-- 1b. Intro video: click-to-load YouTube player (video.js); nothing loads from YouTube until play is pressed -->
+<section class="block video-sec" id="intro" data-section="product" aria-labelledby="intro-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Intro video</p>
+      <h2 id="intro-title">Meet Saber. <span class="h-soft">Press play.</span></h2>
+      <p class="sec-lede">An intro to Saber from the team.</p>
+    </header>
+    <div class="video">
+      <a class="yt" href="https://youtu.be/VYz4uVeOUik" data-yt="VYz4uVeOUik" data-title="Saber: smart browser recorder" target="_blank" rel="noopener" aria-label="Play the Saber intro video (loads YouTube)">
+        <img src="img/og.png" alt="" width="1200" height="630" loading="lazy">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+        <span class="yt-tag" aria-hidden="true">Intro · YouTube</span>
+      </a>
+    </div>
+  </div>
 </section>
 
 <!-- 2. Playground: a working sample form recorded and replayed by playground.js -->

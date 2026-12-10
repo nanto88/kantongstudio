@@ -905,3 +905,20 @@ img { display: block; }
 .acro-w b { position: relative; color: var(--accent); font-weight: 800; text-transform: uppercase; }
 .acro-w b::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -3px; height: 2px; border-radius: 2px; background: var(--accent); }
 @media (max-width: 420px) { .acro-line { font-size: .92rem; padding: 7px 12px; } }
+
+/* ---------- Intro video: video.js swaps the poster link for the youtube-nocookie.com player on click ---------- */
+.video { position: relative; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: var(--r-xl); overflow: hidden;
+  background: var(--dark); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+.yt { position: absolute; inset: 0; display: block; color: #fff; text-decoration: none; }
+.yt img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.yt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 17, 23, .05) 30%, rgba(14, 17, 23, .45)); }
+.yt .play { position: absolute; left: 50%; top: 50%; z-index: 1; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); box-shadow: 0 14px 34px -6px rgba(51, 85, 214, .6), 0 0 0 10px rgba(255, 255, 255, .55);
+  transition: transform .25s var(--ease), background-color .2s; }
+.yt .play svg { width: 34px; height: 34px; margin-left: 5px; fill: #fff; }
+.yt-tag { position: absolute; left: 16px; bottom: 14px; z-index: 1; font: 600 12px/1 var(--font-mono); padding: 7px 10px; border-radius: var(--r-sm); background: rgba(14, 17, 23, .62); }
+.yt:hover img { transform: scale(1.02); }
+.yt:hover .play { transform: scale(1.08); background: var(--accent-hover); }
+.yt:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.yt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (prefers-reduced-motion: reduce) { .yt img, .yt .play { transition: none; } .yt:hover img, .yt:hover .play { transform: none; } }

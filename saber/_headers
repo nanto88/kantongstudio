@@ -1,9 +1,10 @@
 # Classification: PUBLIC once reviewed
 # Response headers for the Saber landing page (Cloudflare Pages `_headers` format, same rules as kantongstudio/saku).
-# Static page only: no inline script or style, no third parties, never framed.
+# Static page only: no inline script or style, never framed. The only third party is the YouTube intro video:
+# video.js loads the youtube-nocookie.com player only after the visitor presses play (frame-src; disclosed in privacy.html).
 /*
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()

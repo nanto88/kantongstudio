@@ -32,7 +32,7 @@
     });
   }
 
-  var path = location.pathname, lang = path === '/en' || path.indexOf('/en.') === 0 ? 'en' : (path === '/' || path === '/index.html' ? 'id' : 'both');
+  var path = location.pathname, lang = path === '/id' || path.indexOf('/id.') === 0 ? 'id' : (path === '/' || path === '/index.html' ? 'en' : 'both');
   var T = {
     id: { t: 'Kami memakai Google Analytics untuk menghitung pengunjung situs ini. Tidak ada cookie sebelum kamu setuju.', a: 'Setuju', d: 'Tolak', p: 'Kebijakan Privasi', s: 'Pengaturan cookie', l: 'Cookie' },
     en: { t: 'We use Google Analytics to count visitors to this site. No cookies are set until you agree.', a: 'Accept', d: 'Decline', p: 'Privacy Policy', s: 'Cookie settings', l: 'Cookies' }

@@ -6,16 +6,17 @@ Static landing page for **Saber: smart browser recorder**, a free Chrome extensi
 
 | File | What it is |
 |---|---|
-| `index.html` | The landing page (10 sections: hero, playground, how it works, selectors + self-healing, debugging with run log, data, flow canvas, evidence, security, get). Every product mockup is HTML/CSS, no screenshots |
+| `index.html` | The landing page (11 sections: hero, intro video, playground, how it works, selectors + self-healing, debugging with run log, data, flow canvas, evidence, security, get). Every product mockup is HTML/CSS, no screenshots |
 | `docs.html`, `docs.css`, `docs.js` | Documentation, laid out like library docs: sidebar, search (`/` or ⌘K), "On this page", reference tables. Facts checked against the extension source; update it when the extension changes. Without JS it is one long page with a working sidebar |
 | `site.css` | All styles. Tokens from `smart_recorder/design/assets/tokens.css` |
 | `playground.js` | Section 2, the hands-on playground: a sample car-listing form the visitor records, replays and "breaks" with a simulated release to see self-healing, then exports a chronophotograph (one PNG of every replayed step, drawn from the form's state with 🔒 values blurred). Runs only in the page; nothing typed is sent or stored |
+| `video.js` | Click-to-load intro video (section 1b): swaps the poster link for the `youtube-nocookie.com` player only after the visitor presses play. Same file in `../base` and `../saku` |
 | `site.js` | Progressive enhancement: link config, sticky nav state, hero record → replay demo, run log filters, scroll reveals. Without it the page shows every mockup in its final state |
 | `img/icon-*.png` | The extension's own icons, copied unchanged from `smart_recorder/src/icons/` (16, 32, 48, 128 px). Favicon and every logo on the page. Re-copy them if the extension logo changes |
 | `img/og.png` | 1200 × 630 share image (hero) |
 | `privacy.html` | Privacy policy for the extension (the Chrome Web Store "Privacy practices" link). Facts checked against the extension's manifest and source: update it in the same change as any new permission, storage or network use |
 | `404.html` | Not-found page (Cloudflare Pages serves it for unknown paths) |
-| `_headers` | Security headers: strict CSP (`'self'` only), no framing |
+| `_headers` | Security headers: strict CSP (`'self'`, plus the YouTube player in `frame-src`), no framing |
 | `robots.txt` | Allow all |
 
 ## Before going live
@@ -28,7 +29,7 @@ Static landing page for **Saber: smart browser recorder**, a free Chrome extensi
 ## Rules
 
 - No inline `<script>` or `style=""` attributes: the CSP in `_headers` blocks them. Put styles in `site.css` / `docs.css` and behaviour in `site.js` / `docs.js`.
-- No third-party requests. Adding one (analytics, fonts, embeds) needs the CSP changed in the same commit.
+- The only third-party request is the YouTube intro video, and only after the visitor presses play (`video.js`, `frame-src` in `_headers`, "This website" in `privacy.html`). Adding another one (analytics, fonts, embeds) needs the CSP and the privacy policy changed in the same commit.
 - Sample data is neutral (made-up car listings). Never show invoice, billing or other internal-product data.
 - Copy stays within the product brief (`smart_recorder/docs/product-brief.md`): no invented pricing, users, testimonials, logos or performance figures; Chrome only; no cloud sync, scheduling, headless runs or AI-generated steps.
 - Respect `prefers-reduced-motion`: animations stop and mockups show their final frame.
