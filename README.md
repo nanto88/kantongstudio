@@ -15,7 +15,7 @@ New product: add a `<product>/` folder, then a new Pages project with output dir
 Rules for every site (see `saku/_headers`): no inline script, never framed, light theme only. Third parties:
 
 - Google Analytics on Saku (`saku/analytics.js`, measurement ID `G-0WGD2H7MVZ`), loaded only after the visitor accepts the cookie banner and not counted on localhost.
-- The YouTube intro videos on every site (Saku `QdV5ep5XHb8`, Saber `VYz4uVeOUik`). `video.js`, the same file in `base/`, `saku/` and `saber/` (change all three together), shows a local poster and swaps in the `youtube-nocookie.com` player only after the visitor presses play, so nothing goes to YouTube before that. The CSPs allow only that origin in `frame-src`. Without JavaScript the poster is a plain link to YouTube.
+- The YouTube intro videos on every site (Saku `QdV5ep5XHb8`, Saber `uAZ_um-02LY`). `video.js`, the same file in `base/`, `saku/` and `saber/` (change all three together), shows a local poster and swaps in the `youtube-nocookie.com` player only after the visitor presses play, so nothing goes to YouTube before that. The CSPs allow only that origin in `frame-src`. Without JavaScript the poster is a plain link to YouTube.
 
 Both are disclosed in `saku/privacy.html` and `saber/privacy.html`, so any new third-party request needs the CSP and the privacy policy changed in the same commit.
 
