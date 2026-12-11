@@ -21,7 +21,7 @@ Static landing page for **Saber: smart browser recorder**, a free Chrome extensi
 
 ## Before going live
 
-1. **Links.** Set the real destinations in the `LINKS` object at the top of `site.js`: `get` (Chrome Web Store listing), `docs` (leave `null` to use `docs.html`) and `contact` ("Talk to the team", now `mailto:cs-saber@kantongstudio.com`). Set `get` in `docs.js` too. Until then they point to anchors on the page.
+1. **Links.** Set the real destinations in the `LINKS` object at the top of `site.js`: `get` (Chrome Web Store listing, now live: `https://chromewebstore.google.com/detail/saber-smart-browser-recor/ggnenepbihagpgdekeinigpfcaelnjja`; also set in the HTML hrefs), `docs` (leave `null` to use `docs.html`) and `contact` ("Talk to the team", now `mailto:cs-saber@kantongstudio.com`). Set `get` in `docs.js` too. Until then they point to anchors on the page.
 2. **Share image URL.** `og:image` in `index.html` is relative (`img/og.png`). Some platforms need an absolute URL: change it to `https://<your-domain>/img/og.png` once the domain is known, and add `<link rel="canonical">` and `og:url`.
 3. **Privacy policy URL.** Give `https://<domain>/privacy` as the privacy policy URL in the Chrome Web Store dashboard. Contact on the page: `cs-saber@kantongstudio.com`.
 4. **Font.** The page asks for Inter or Geist and falls back to the system font. To use Inter everywhere, self-host the `.woff2` file in this folder and add `font-src 'self'` to the CSP in `_headers`. Do not load Google Fonts: it would need a wider CSP and send visitor IPs to Google.

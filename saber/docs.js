@@ -3,7 +3,7 @@
 
 /* Same link settings as site.js. null keeps the placeholder href. */
 const LINKS = {
-  get: null, // e.g. the Chrome Web Store listing URL
+  get: 'https://chromewebstore.google.com/detail/saber-smart-browser-recor/ggnenepbihagpgdekeinigpfcaelnjja', // the live Chrome Web Store listing (also set in the HTML, so it works without JS)
 };
 
 (() => {

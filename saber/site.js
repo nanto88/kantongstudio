@@ -4,7 +4,7 @@
 /* Link destinations. null keeps the placeholder href in index.html (an in-page anchor).
    Fill these in once the Chrome Web Store listing, the docs and a contact channel exist. */
 const LINKS = {
-  get: null,     // e.g. the Chrome Web Store listing URL
+  get: 'https://chromewebstore.google.com/detail/saber-smart-browser-recor/ggnenepbihagpgdekeinigpfcaelnjja', // the live Chrome Web Store listing (also set in the HTML, so it works without JS)
   docs: null,    // null keeps docs.html (shipped with this site); set a URL to send readers elsewhere
   contact: 'mailto:cs-saber@kantongstudio.com', // "Talk to the team"; also set in index.html so it works without JS
 };
